@@ -13,10 +13,58 @@
             border-radius: 2px;
         }
 
+        .div_llista ul li.objecte_llista {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 10px;
+        }
+
         .div_llista ul li.objecte_llista:hover,
         .div_llista ul li.objecte_llista.seleccionat {
             background-color: var(--bg-soft-green);
             border-color: var(--brand-green);
+        }
+
+        .acte_capcalera {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .acte_info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        .acte_info strong {
+            word-break: break-word;
+        }
+
+        .acte_horari {
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+        }
+
+        .acte_accions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .acte_accions form {
+            display: inline-flex;
+            margin: 0;
+        }
+
+        .acte_accions .boto_general,
+        .acte_accions button {
+            padding: 7px 12px;
+            font-size: 0.84rem;
+            border-radius: var(--radius-sm);
         }
     </style>
 </head>
@@ -52,32 +100,44 @@
                 </span>
             </header>
             <ul>
-            @foreach ($esdeveniments as $esdeveniment)
+            @forelse ($esdeveniments as $esdeveniment)
+                @php
+                    $horaInici = $esdeveniment->Hora_Inici ? substr($esdeveniment->Hora_Inici, 0, 5) : '—';
+                    $horaFi = $esdeveniment->Hora_Finalitzacio ? substr($esdeveniment->Hora_Finalitzacio, 0, 5) : '—';
+                    $estatText = $esdeveniment->Estat ? 'Actiu' : 'Inactiu';
+                @endphp
                 <li
                     class="objecte_llista"
                     style="cursor: pointer;"
                     data-id="{{ $esdeveniment->id ?? '' }}"
                     data-nom="{{ $esdeveniment->Nom }}"
                     data-descripcio="{{ $esdeveniment->Descripcio }}"
-                    data-inici="{{ $esdeveniment->Hora_Inici }}"
-                    data-fi="{{ $esdeveniment->Hora_Finalitzacio }}"
-                    data-estat="{{ $esdeveniment->Estat }}"
+                    data-inici="{{ $horaInici }}"
+                    data-fi="{{ $horaFi }}"
+                    data-estat="{{ $estatText }}"
                 >
-                    <strong>{{ $esdeveniment->Nom }}</strong>
-                    <span>{{ $esdeveniment->Hora_Inici }}</span>
-                    <span>{{ $esdeveniment->Hora_Finalitzacio }}</span>
-                    <span>{{ $esdeveniment->Estat }}</span>
-                    <button type="button" onclick="window.location='{{ route('esdeveniment.edit', $esdeveniment) }}'" class="boto_general boto_continuar">Editar</button>
-                    <button type="button" onclick="event.stopPropagation(); window.location='{{ route('admin.consultar_assistents', ['esdeveniment_id' => $esdeveniment->id]) }}'" class="boto_general">Assistents</button>
-                    <form action="{{ route('esdeveniment.destroy', $esdeveniment) }}" method="POST" style="display:inline;">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" onclick="return confirm('¿Seguro que quieres eliminar este evento?')">
-                            Eliminar
-                        </button>
-                    </form>
+                    <div class="acte_capcalera">
+                        <div class="acte_info">
+                            <strong>{{ $esdeveniment->Nom }}</strong>
+                            <span class="acte_horari">{{ $horaInici }} – {{ $horaFi }}</span>
+                        </div>
+                        <span class="{{ $esdeveniment->Estat ? 'badge' : 'null_badge' }}">{{ $estatText }}</span>
+                    </div>
+                    <div class="acte_accions">
+                        <button type="button" onclick="window.location='{{ route('esdeveniment.edit', $esdeveniment) }}'" class="boto_general boto_continuar">Editar</button>
+                        <button type="button" onclick="event.stopPropagation(); window.location='{{ route('admin.consultar_assistents', ['esdeveniment_id' => $esdeveniment->id]) }}'" class="boto_general">Assistents</button>
+                        <form action="{{ route('esdeveniment.destroy', $esdeveniment) }}" method="POST">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="boto_general boto_vermell" onclick="return confirm('¿Seguro que quieres eliminar este evento?')">
+                                Eliminar
+                            </button>
+                        </form>
+                    </div>
                 </li>
-            @endforeach
+            @empty
+                <li class="alert_msg">No hi ha actes registrats.</li>
+            @endforelse
             </ul>
         </section>
 

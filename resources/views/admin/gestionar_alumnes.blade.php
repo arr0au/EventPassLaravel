@@ -66,7 +66,7 @@
 @endforeach
 
             </ul>
-            <p id="sense-resultats" class="alert_msg" aria-live="polite" hidden>No s'han trobat alumnes.</p>
+            <p id="sense-resultats" class="alert_msg" aria-live="polite" @if (count($alumnes) > 0) hidden @endif>No s'han trobat alumnes.</p>
         </section>
 
         <section class="div_general div_fitxa">
