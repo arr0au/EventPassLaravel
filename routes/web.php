@@ -20,6 +20,8 @@ Route::name('admin.')->group(function () {
     Route::get('/consultar_ranquing', [AlumneController::class, 'ranquing'])->name('consultar_ranquing');
     Route::view('/configuracio', 'admin.configuracio')->name('configuracio');
     Route::get('/consultar_estadistiques', [AlumneController::class, 'estadistiques'])->name('consultar_estadistiques');
+    Route::get('/alumnes/{alumne}/qr', [AlumneController::class, 'show'])->name('alumnes.qr');
+    Route::get('/gestionar_alumnes', [AlumneController::class, 'index'])->name('gestionar_alumnes');
 });
 
 Route::resources([

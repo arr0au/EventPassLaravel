@@ -5,12 +5,18 @@
     use Illuminate\Database\Eloquent\Model;
     use Illuminate\Database\Eloquent\Relations\HasMany;
     use Illuminate\Database\Eloquent\Relations\MorphMany;
+    use Illuminate\Support\Str;
 
     class Alumne extends Model
     {
          protected $table = "alumne";
-        protected $fillable = ['DNI_NIE', 'Nom', 'Cognom','Correu','Contrasenya', 'QR_Personal', 'Invitacions_Disponibles', 'Puntuacio', 'GrupClasse'];
-
+        protected $fillable = ['DNI_NIE', 'Nom', 'Cognom','Correu','Contrasenya', 'Invitacions_Disponibles', 'Puntuacio', 'GrupClasse'];
+        protected static function booted(): void
+            {
+                static::creating(function (Alumne $alumne) {
+                    $alumne->QR_Personal = Str::random(64);
+                });
+            }
         // Un alumne pot portar molts convidats
         public function convidats(): HasMany
         {
@@ -22,4 +28,5 @@
         {
             return $this->morphMany(Matriculacio::class, 'persona', 'Tipus_Persona', 'persona_id', 'DNI_NIE');
         }
+        
     }
