@@ -208,13 +208,15 @@ main > button:hover {
     border-color: var(--brand-green-dark);
 }
 
-.boto_vermell {
+.boto_vermell,
+form button[type="submit"].boto_vermell {
     background-color: var(--bg-badge-red);
     color: var(--brand-red);
     border-color: var(--brand-red-border);
 }
 
-.boto_vermell:hover {
+.boto_vermell:hover,
+form button[type="submit"].boto_vermell:hover {
     background-color: #f5d6d2;
     border-color: var(--brand-red);
 }

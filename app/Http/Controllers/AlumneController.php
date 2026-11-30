@@ -182,12 +182,43 @@ class AlumneController extends Controller
         ));
     }
 
-    public function ranquing()
-{
-    $alumnes = Alumne::orderBy('Puntuacio', 'desc')->get();
+    public function ranquing(Request $request)
+    {
+        $buscar = trim((string) $request->input('buscar'));
 
-    return view('admin.consultar_ranquing', [
-        'alumnes' => $alumnes,
-    ]);
-}
+        $totsAlumnes = Alumne::orderBy('Puntuacio', 'desc')
+            ->orderBy('Nom')
+            ->get()
+            ->values();
+
+        $posicions = $totsAlumnes->mapWithKeys(fn (Alumne $alumne, int $index) => [
+            $alumne->id => $index + 1,
+        ]);
+
+        $primer = $totsAlumnes->first();
+
+        $alumnes = $buscar === ''
+            ? $totsAlumnes
+            : $totsAlumnes->filter(function (Alumne $alumne) use ($buscar) {
+                $terme = mb_strtolower($buscar);
+
+                return str_contains(mb_strtolower($alumne->Nom . ' ' . $alumne->Cognom), $terme)
+                    || str_contains(mb_strtolower($alumne->DNI_NIE), $terme);
+            })->values();
+
+        $seleccionat = $request->filled('seleccionat')
+            ? $alumnes->firstWhere('id', (int) $request->input('seleccionat'))
+            : $alumnes->first();
+
+        $posicioSeleccionat = $seleccionat ? ($posicions[$seleccionat->id] ?? null) : null;
+
+        return view('admin.consultar_ranquing', compact(
+            'alumnes',
+            'primer',
+            'seleccionat',
+            'posicions',
+            'posicioSeleccionat',
+            'buscar'
+        ));
+    }
 }

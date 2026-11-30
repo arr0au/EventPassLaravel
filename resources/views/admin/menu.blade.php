@@ -18,19 +18,19 @@
             </header>
 
             <div class="botons">
-                <a href="{{ route('admin.alumne.index') }}">
+                <a href="{{ route('alumne.index') }}">
                     <button type="button" class="boto_general">Gestionar alumnes</button>
                 </a>
     
-                <a href="{{ route('admin.import_alumnes') }}">
-                    <button type="button" class="boto_general">Importar o donar d'alta alumnes</button>
+                <a href="{{ route('alumne.create') }}">
+                    <button type="button" class="boto_general">Donar d'alta alumnes</button>
                 </a>
     
-                <a href="{{ route('admin.esdeveniment.index') }}">
+                <a href="{{ route('esdeveniment.index') }}">
                     <button type="button" class="boto_general">Gestionar actes i activitats</button>
                 </a>
 
-                <a href="{{ route('admin.convidat.index') }}">
+                <a href="{{ route('convidat.index') }}">
                     <button type="button" class="boto_general">Consultar invitacions</button>
                 </a>
 
