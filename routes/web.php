@@ -23,6 +23,7 @@ Route::name('admin.')->group(function () {
     Route::get('/alumnes/{alumne}/qr', [AlumneController::class, 'show'])->name('alumnes.qr');
     Route::get('/gestionar_alumnes', [AlumneController::class, 'index'])->name('gestionar_alumnes');
 });
+Route::view('/login', 'user.form_login')->name('login');
 
 Route::resources([
     'alumne' => AlumneController::class,
