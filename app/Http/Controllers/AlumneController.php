@@ -99,17 +99,22 @@ class AlumneController extends Controller
     public function update(Request $request, string $id)
     {
         $alumne = Alumne::findOrFail($id);
-        $alumne->update([
+
+        $dades = [
             'DNI_NIE' => $request->DNI_NIE,
             'Nom' => $request->Nom,
             'Cognom' => $request->Cognom,
             'Correu' => $request->Correu,
-            'Contrasenya' => Hash::make($request->Contrasenya),
-            'QR_Personal' => (string) Str::uuid(),
-            'Invitacions_Disponibles' => $request->input('Invitacions_Disponibles', 4),
-            'Puntuacio' => $request->input('Puntuacio', 0),
-            'GrupClasse' => $request->input('GrupClasse', 'Sense grup')
-        ]);
+            'Invitacions_Disponibles' => $request->input('Invitacions_Disponibles', $alumne->Invitacions_Disponibles),
+            'Puntuacio' => $request->input('Puntuacio', $alumne->Puntuacio),
+            'GrupClasse' => $request->filled('GrupClasse') ? $request->input('GrupClasse') : $alumne->GrupClasse,
+        ];
+
+        if ($request->filled('Contrasenya')) {
+            $dades['Contrasenya'] = Hash::make($request->Contrasenya);
+        }
+
+        $alumne->update($dades);
 
         return redirect()->route('alumne.index')->with('success', 'Alumne actualitzat correctament.');
     }

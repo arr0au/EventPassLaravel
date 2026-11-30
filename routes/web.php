@@ -16,14 +16,14 @@ Route::name('admin.')->group(function () {
     Route::put('/gestio_punts', [PuntControlController::class, 'update'])->name('gestio_punts.update');
     Route::post('/gestio_punts', [PuntControlController::class, 'store'])->name('gestio_punts.store');
     Route::delete('/gestio_punts', [PuntControlController::class, 'destroy'])->name('gestio_punts.destroy');
-    Route::view('/consultar_registres', 'admin.consultar_registres')->name('consultar_registres');
+    Route::get('/consultar_registres', [MatriculacioController::class, 'registres'])->name('consultar_registres');
     Route::get('/consultar_ranquing', [AlumneController::class, 'ranquing'])->name('consultar_ranquing');
-    Route::view('/configuracio', 'admin.configuracio')->name('configuracio');
+    Route::get('/configuracio', [AdministradorController::class, 'configuracio'])->name('configuracio');
+    Route::put('/configuracio/contrasenya', [AdministradorController::class, 'actualitzarContrasenya'])->name('configuracio.contrasenya');
+    Route::put('/configuracio/idioma', [AdministradorController::class, 'actualitzarIdioma'])->name('configuracio.idioma');
+    Route::post('/configuracio/tancar_sessio', [AdministradorController::class, 'tancarSessio'])->name('configuracio.tancar_sessio');
     Route::get('/consultar_estadistiques', [AlumneController::class, 'estadistiques'])->name('consultar_estadistiques');
-    Route::get('/alumnes/{alumne}/qr', [AlumneController::class, 'show'])->name('alumnes.qr');
-    Route::get('/gestionar_alumnes', [AlumneController::class, 'index'])->name('gestionar_alumnes');
 });
-Route::view('/login', 'user.form_login')->name('login');
 
 Route::resources([
     'alumne' => AlumneController::class,

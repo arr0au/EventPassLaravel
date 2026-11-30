@@ -4,12 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EventPass - Gestionar actes i activitats</title>
-    <script src="../../js/admin/gestionar_actes.js" defer></script>
     <link href="{{ asset('css/estilos.css') }}" rel="stylesheet">
 </head>
 <body>
     <header>
-        
+        <a href="{{ route('esdeveniment.index') }}" class="boto_tornar">
+            <button type="button" class="boto_general boto_tornar">&#8592;</button>
+        </a>
         <h1 id="titol" class="Webtitle">EventPass</h1>
     </header>
     <main>
@@ -25,7 +26,7 @@
             <input type="text" class="input_general input_text" value="{{ old('nom', $esdeveniment->Nom) }}" name="nom" required>
 
                 <label class="label_text">Descripció</label>
-                <textarea class="input_general input_text" name="descripcio" value="{{ old('descripcio', $esdeveniment->Descripcio) }}" required></textarea>
+                <textarea class="input_general input_text" name="descripcio" required>{{ old('descripcio', $esdeveniment->Descripcio) }}</textarea>
 
                 <label class="label_text">Ubicació</label>
                 <input type="text" class="input_general input_text" value="{{ old('ubicacio', $esdeveniment->Ubicacio) }}" name="ubicacio" required>

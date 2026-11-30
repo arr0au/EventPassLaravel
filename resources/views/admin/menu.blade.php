@@ -17,6 +17,10 @@
                 <p id="text-petit-titol" class="desc_apartat">Totes les eines per organitzar els teus actes.</p>
             </header>
 
+            @if (session('success'))
+                <p class="alert_msg">{{ session('success') }}</p>
+            @endif
+
             <div class="botons">
                 <a href="{{ route('alumne.index') }}">
                     <button type="button" class="boto_general">Gestionar alumnes</button>

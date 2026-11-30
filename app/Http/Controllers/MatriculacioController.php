@@ -121,4 +121,66 @@ class MatriculacioController extends Controller
         ));
     }
 
+    public function registres(Request $request)
+    {
+        $validated = $request->validate([
+            'esdeveniment_id' => 'nullable|integer|exists:esdeveniment,id',
+            'data' => 'nullable|date',
+            'resultat' => 'nullable|in:tots,correcta,incorrecta',
+            'punt' => 'nullable|string|max:64',
+            'ordre' => 'nullable|in:desc,asc',
+        ]);
+
+        $esdevenimentId = $validated['esdeveniment_id'] ?? null;
+        $data = $validated['data'] ?? null;
+        $resultat = $validated['resultat'] ?? 'tots';
+        $punt = $validated['punt'] ?? null;
+        $ordre = $validated['ordre'] ?? 'desc';
+
+        $esdeveniments = Esdeveniment::orderByDesc('Data')->get();
+        $esdevenimentSeleccionat = $esdevenimentId
+            ? $esdeveniments->firstWhere('id', (int) $esdevenimentId)
+            : null;
+
+        $puntsDisponibles = Matriculacio::query()
+            ->when($esdevenimentId, fn ($q) => $q->where('esdeveniment_id', $esdevenimentId))
+            ->whereNotNull('Punt_de_control')
+            ->where('Punt_de_control', '!=', '')
+            ->distinct()
+            ->orderBy('Punt_de_control')
+            ->pluck('Punt_de_control');
+
+        $registres = Matriculacio::with(['persona', 'esdeveniment', 'escanejador'])
+            ->when($esdevenimentId, fn ($q) => $q->where('esdeveniment_id', $esdevenimentId))
+            ->when($data, fn ($q) => $q->whereDate('Data', $data))
+            ->when($resultat === 'correcta', fn ($q) => $q->where('Validacio_correcta', true))
+            ->when($resultat === 'incorrecta', fn ($q) => $q->where('Validacio_correcta', false))
+            ->when($punt, fn ($q) => $q->where('Punt_de_control', $punt))
+            ->orderBy('Data', $ordre)
+            ->orderBy('Hora', $ordre)
+            ->get();
+
+        $totalRegistres = $registres->count();
+        $totalPersones = $registres->pluck('persona_id')->unique()->count();
+
+        $registreSeleccionat = $request->filled('seleccionat')
+            ? $registres->firstWhere('id', $request->integer('seleccionat'))
+            : $registres->first();
+
+        return view('admin.consultar_registres', compact(
+            'esdeveniments',
+            'esdevenimentSeleccionat',
+            'esdevenimentId',
+            'data',
+            'resultat',
+            'punt',
+            'ordre',
+            'puntsDisponibles',
+            'registres',
+            'totalRegistres',
+            'totalPersones',
+            'registreSeleccionat'
+        ));
+    }
+
 }

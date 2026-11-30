@@ -9,10 +9,9 @@
 <body>
 
     <header>
-<a  class="boto_tornar"><button type="button" class="boto_general boto_tornar">&#8592;</button></a>            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M19 12H5M12 19l-7-7 7-7"/>
-            </svg>
-        </button>
+        <a href="{{ route('alumne.index') }}" class="boto_tornar">
+            <button type="button" class="boto_general boto_tornar">&#8592;</button>
+        </a>
         <h1 class="Webtitle">EventPass</h1>
     </header>
 
@@ -57,16 +56,23 @@
                     <input type="password" class="input_general" name="Contrasenya">
                 </div>
 
+                <div class="camp_formulari">
+                    <label class="label_text">Grup / Classe</label>
+                    <input type="text" class="input_general" name="GrupClasse" value="{{ old('GrupClasse') }}" placeholder="Ex: 2DAW">
+                </div>
+
                 <div class="fila_formulari fila_formulari_final">
                     <div class="camp_formulari_flex">
                         <label class="label_text">Invitacions · de 0 a 4</label>
-                        <select class="selector_general">
-                            <option>4</option>
+                        <select class="selector_general" name="Invitacions_Disponibles">
+                            @for ($i = 0; $i <= 4; $i++)
+                                <option value="{{ $i }}" @selected((int) old('Invitacions_Disponibles', 4) === $i)>{{ $i }}</option>
+                            @endfor
                         </select>
                     </div>
                     <div class="camp_formulari_flex">
                         <label class="label_text">Puntuació</label>
-                        <input type="number" class="input_general" name="Puntuacio">
+                        <input type="number" class="input_general" name="Puntuacio" value="{{ old('Puntuacio', 0) }}">
                     </div>
                 </div>
 
