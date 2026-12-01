@@ -28,12 +28,14 @@ Route::middleware('rol:convidat')->group(function () {
 
 Route::middleware('rol:escanejador')->group(function () {
     Route::get('/espai/escanejador', [EscanejadorController::class, 'inici'])->name('escanejador.inici');
+    Route::post('/espai/escanejador/validar', [EscanejadorController::class, 'validarQr'])->name('escanejador.validar');
 });
 
 Route::middleware('rol:admin')->group(function () {
     Route::name('admin.')->group(function () {
         Route::view('/admin', 'admin.menu')->name('menu');
         Route::get('/consultar_assistents', [MatriculacioController::class, 'assistents'])->name('consultar_assistents');
+        Route::post('/consultar_assistents', [MatriculacioController::class, 'afegirAssistent'])->name('consultar_assistents.store');
         Route::get('/gestio_punts', [PuntControlController::class, 'index'])->name('gestio_punts');
         Route::put('/gestio_punts', [PuntControlController::class, 'update'])->name('gestio_punts.update');
         Route::post('/gestio_punts', [PuntControlController::class, 'store'])->name('gestio_punts.store');

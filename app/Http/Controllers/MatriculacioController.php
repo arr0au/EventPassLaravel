@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Alumne;
+use App\Models\Escanejador;
 use App\Models\Esdeveniment;
 use App\Models\Matriculacio;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class MatriculacioController extends Controller
@@ -107,6 +110,16 @@ class MatriculacioController extends Controller
         $personaSeleccionadaId = $request->input('persona_id', $assistents->keys()->first());
         $assistentSeleccionat = $assistents->get($personaSeleccionadaId) ?? $assistents->first();
 
+        $dnisMatriculats = $totsRegistres
+            ->where('Tipus_Persona', 'alumne')
+            ->pluck('persona_id')
+            ->unique()
+            ->values();
+
+        $alumnesDisponibles = Alumne::whereNotIn('DNI_NIE', $dnisMatriculats)
+            ->orderBy('Nom')
+            ->get();
+
         // Retornem la vista amb les dades necessàries per la vista 
         return view('admin.consultar_assistents', compact(
             'esdeveniments',
@@ -114,11 +127,58 @@ class MatriculacioController extends Controller
             'tipus',
             'assistents',
             'assistentSeleccionat',
+            'alumnesDisponibles',
             'totalPersonesUniques',
             'totalRegistres',
             'totalAlumnes',
             'totalConvidats'
         ));
+    }
+
+    public function afegirAssistent(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'esdeveniment_id' => 'required|integer|exists:esdeveniment,id',
+            'persona_id' => 'required|string|exists:alumne,DNI_NIE',
+            'punt_de_control' => 'nullable|string|max:64',
+        ]);
+
+        $esdeveniment = Esdeveniment::findOrFail($validated['esdeveniment_id']);
+        $alumne = Alumne::where('DNI_NIE', $validated['persona_id'])->firstOrFail();
+
+        $jaMatriculat = Matriculacio::where('persona_id', $alumne->DNI_NIE)
+            ->where('Tipus_Persona', 'alumne')
+            ->where('esdeveniment_id', $esdeveniment->id)
+            ->exists();
+
+        if ($jaMatriculat) {
+            return back()->withErrors([
+                'persona_id' => 'Aquest alumne ja està matriculat en aquest acte.',
+            ]);
+        }
+
+        $escanejador = Escanejador::firstOrFail();
+        $punt = filled($validated['punt_de_control'] ?? null)
+            ? trim($validated['punt_de_control'])
+            : 'Inscripció';
+
+        Matriculacio::create([
+            'persona_id' => $alumne->DNI_NIE,
+            'Tipus_Persona' => 'alumne',
+            'esdeveniment_id' => $esdeveniment->id,
+            'escanejador_id' => $escanejador->id,
+            'Punt_de_control' => $punt,
+            'Data' => $esdeveniment->Data,
+            'Hora' => null,
+            'Validacio_correcta' => false,
+        ]);
+
+        return redirect()
+            ->route('admin.consultar_assistents', [
+                'esdeveniment_id' => $esdeveniment->id,
+                'persona_id' => $alumne->DNI_NIE,
+            ])
+            ->with('success', "S'ha matriculat {$alumne->Nom} {$alumne->Cognom} a l'acte.");
     }
 
     public function registres(Request $request)

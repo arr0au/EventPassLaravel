@@ -20,6 +20,18 @@
             <p id="text-petit-titol" class="desc_apartat">Consulta les persones associades a cada acte.</p>
         </header>
 
+        @if (session('success'))
+            <p class="alert_msg">{{ session('success') }}</p>
+        @endif
+
+        @if ($errors->any())
+            <div class="error_alert">
+                @foreach ($errors->all() as $error)
+                    <p>{{ $error }}</p>
+                @endforeach
+            </div>
+        @endif
+
         <form method="GET" action="{{ route('admin.consultar_assistents') }}">
             <label class="label_text" for="esdeveniment_id">Acte</label>
             <select id="esdeveniment_id" name="esdeveniment_id" class="selector_general desplegable" onchange="this.form.submit()">
@@ -73,9 +85,13 @@
                     >
                         <h4>{{ $persona?->Nom }} {{ $persona?->Cognom }}</h4>
                         <span>{{ $dni }} - {{ ucfirst($ultim->Tipus_Persona) }}</span>
-                        <span class="{{ $ultim->Validacio_correcta ? 'badge' : 'error_badge' }}">
-                            {{ $ultim->Validacio_correcta ? 'Correcta' : 'Incorrecta' }}
-                        </span>
+                        @if ($ultim->Validacio_correcta)
+                            <span class="badge">Correcta</span>
+                        @elseif (! $ultim->Hora)
+                            <span class="null_badge">Matriculat</span>
+                        @else
+                            <span class="error_badge">Incorrecta</span>
+                        @endif
                         <span>{{ $ultim->Hora ? substr($ultim->Hora, 0, 5) : '—' }}</span>
                     </li>
                 @empty
@@ -109,15 +125,49 @@
                         <li class="objecte_llista">
                             <strong>{{ $reg->Hora ? substr($reg->Hora, 0, 5) : '—' }}</strong>
                             <span>{{ $reg->Punt_de_control ?? 'Sense punt' }}</span>
-                            <span class="{{ $reg->Validacio_correcta ? 'badge' : 'error_badge' }}">
-                                {{ $reg->Validacio_correcta ? 'Correcta' : 'Incorrecta' }}
-                            </span>
+                            @if ($reg->Validacio_correcta)
+                                <span class="badge">Correcta</span>
+                            @elseif (! $reg->Hora)
+                                <span class="null_badge">Matriculat</span>
+                            @else
+                                <span class="error_badge">Incorrecta</span>
+                            @endif
                         </li>
                     @endforeach
                 </ul>
                 <p class="alert_msg">
                     Dades de Matriculació: {{ $registresSel->count() }} {{ $registresSel->count() === 1 ? 'registre correspon' : 'registres corresponen' }} a una sola persona.
                 </p>
+            </section>
+        @endif
+
+        @if ($esdevenimentSeleccionat)
+            <section class="div_general">
+                <header>
+                    <h3 class="text_fitxa">Matricular alumne a l'acte</h3>
+                </header>
+                @if ($alumnesDisponibles->isNotEmpty())
+                    <form class="div_formulari" method="POST" action="{{ route('admin.consultar_assistents.store') }}">
+                        @csrf
+                        <input type="hidden" name="esdeveniment_id" value="{{ $esdevenimentSeleccionat->id }}">
+
+                        <label class="label_text" for="persona_id">Alumne</label>
+                        <select id="persona_id" name="persona_id" class="selector_general desplegable" required>
+                            @foreach ($alumnesDisponibles as $alumne)
+                                <option value="{{ $alumne->DNI_NIE }}">
+                                    {{ $alumne->Nom }} {{ $alumne->Cognom }} ({{ $alumne->DNI_NIE }} · {{ $alumne->GrupClasse }})
+                                </option>
+                            @endforeach
+                        </select>
+
+                        <label class="label_text" for="punt_de_control">Punt de control (opcional)</label>
+                        <input id="punt_de_control" type="text" name="punt_de_control" class="input_general input_text" placeholder="Ex: Inscripció" maxlength="64">
+
+                        <button type="submit" class="boto_general boto_continuar">+ Matricular alumne</button>
+                    </form>
+                @else
+                    <p class="alert_msg">Tots els alumnes registrats ja estan matriculats en aquest acte.</p>
+                @endif
             </section>
         @endif
     </main>

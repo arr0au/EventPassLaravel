@@ -62,9 +62,13 @@
                             · {{ $reg->Hora ? substr($reg->Hora, 0, 5) : '—' }}
                             · {{ $reg->Punt_de_control ?: 'Sense punt' }}
                         </span>
-                        <span class="{{ $reg->Validacio_correcta ? 'badge' : 'error_badge' }}">
-                            {{ $reg->Validacio_correcta ? 'Correcta' : 'Incorrecta' }}
-                        </span>
+                        @if ($reg->Validacio_correcta)
+                            <span class="badge">Correcta</span>
+                        @elseif (! $reg->Hora)
+                            <span class="null_badge">Matriculat</span>
+                        @else
+                            <span class="error_badge">Incorrecta</span>
+                        @endif
                     </li>
                 @empty
                     <li class="alert_msg">Encara no tens cap assistència registrada.</li>

@@ -2,26 +2,120 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Alumne;
 use App\Models\Escanejador;
 use App\Models\Esdeveniment;
+use App\Models\Matriculacio;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class EscanejadorController extends Controller
 {
     public function inici(Request $request)
     {
-        $escanejador = Escanejador::with([
-            'matriculacions' => fn ($query) => $query
-                ->with(['persona', 'esdeveniment'])
-                ->orderByDesc('Data')
-                ->orderByDesc('Hora'),
-        ])->findOrFail($request->session()->get('usuari_id'));
+        $escanejador = Escanejador::findOrFail($request->session()->get('usuari_id'));
 
         $esdevenimentsActius = Esdeveniment::where('Estat', true)
+            ->with(['matriculacions' => fn ($q) => $q->where('Tipus_Persona', 'alumne')])
             ->orderBy('Data')
+            ->orderBy('Hora_Inici')
             ->get();
 
-        return view('user.inici_escanejador', compact('escanejador', 'esdevenimentsActius'));
+        $esdevenimentId = $request->integer('esdeveniment_id');
+        $esdevenimentSeleccionat = $esdevenimentId > 0
+            ? $esdevenimentsActius->firstWhere('id', $esdevenimentId)
+            : null;
+
+        $registresActe = $esdevenimentSeleccionat
+            ? Matriculacio::with('persona')
+                ->where('esdeveniment_id', $esdevenimentSeleccionat->id)
+                ->where('Tipus_Persona', 'alumne')
+                ->orderByDesc('Validacio_correcta')
+                ->orderByDesc('Hora')
+                ->get()
+            : collect();
+
+        return view('user.inici_escanejador', compact(
+            'escanejador',
+            'esdevenimentsActius',
+            'esdevenimentSeleccionat',
+            'registresActe'
+        ));
+    }
+
+    public function validarQr(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'codi_qr' => 'required|string|max:256',
+            'esdeveniment_id' => 'required|integer|exists:esdeveniment,id',
+            'punt_de_control' => 'nullable|string|max:64',
+        ]);
+
+        $escanejador = Escanejador::findOrFail($request->session()->get('usuari_id'));
+        $esdeveniment = Esdeveniment::findOrFail($validated['esdeveniment_id']);
+        $codi = trim($validated['codi_qr']);
+        $punt = filled($validated['punt_de_control'] ?? null)
+            ? trim($validated['punt_de_control'])
+            : $escanejador->Nom;
+
+        $alumne = Alumne::where('DNI_NIE', $codi)
+            ->orWhere('QR_Personal', $codi)
+            ->first();
+
+        if (! $alumne) {
+            return redirect()
+                ->route('escanejador.inici', ['esdeveniment_id' => $esdeveniment->id])
+                ->withInput($request->only(['punt_de_control']))
+                ->with('resultat_qr', [
+                    'correcte' => false,
+                    'titol' => 'Incorrecte',
+                    'missatge' => "El codi «{$codi}» no coincideix amb cap alumne a la base de dades.",
+                ]);
+        }
+
+        $matriculacio = Matriculacio::where('persona_id', $alumne->DNI_NIE)
+            ->where('Tipus_Persona', 'alumne')
+            ->where('esdeveniment_id', $esdeveniment->id)
+            ->first();
+
+        if (! $matriculacio) {
+            return redirect()
+                ->route('escanejador.inici', ['esdeveniment_id' => $esdeveniment->id])
+                ->withInput($request->only(['punt_de_control']))
+                ->with('resultat_qr', [
+                    'correcte' => false,
+                    'titol' => 'Incorrecte',
+                    'missatge' => "L'alumne {$alumne->Nom} {$alumne->Cognom} ({$alumne->DNI_NIE}) no està matriculat a «{$esdeveniment->Nom}».",
+                ]);
+        }
+
+        $ara = now();
+        $jaValidat = $matriculacio->Validacio_correcta;
+
+        if (! $jaValidat) {
+            $matriculacio->update([
+                'escanejador_id' => $escanejador->id,
+                'Punt_de_control' => $punt,
+                'Data' => $ara->toDateString(),
+                'Hora' => $ara->format('H:i:s'),
+                'Validacio_correcta' => true,
+            ]);
+
+            if ($esdeveniment->Puntuacio > 0) {
+                $alumne->increment('Puntuacio', $esdeveniment->Puntuacio);
+            }
+        }
+
+        return redirect()
+            ->route('escanejador.inici', ['esdeveniment_id' => $esdeveniment->id])
+            ->withInput($request->only(['punt_de_control']))
+            ->with('resultat_qr', [
+                'correcte' => true,
+                'titol' => 'Correcte',
+                'missatge' => $jaValidat
+                    ? "{$alumne->Nom} {$alumne->Cognom} ({$alumne->DNI_NIE}) ja estava verificat a «{$esdeveniment->Nom}»."
+                    : "{$alumne->Nom} {$alumne->Cognom} ({$alumne->DNI_NIE}) verificat a «{$esdeveniment->Nom}».",
+            ]);
     }
     /**
      * Display a listing of the resource.
