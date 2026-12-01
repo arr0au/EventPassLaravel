@@ -70,14 +70,14 @@
                 </div>
 
                 <div class="fila_formulari fila_formulari_final">
-                    <div class="camp_formulari_flex">
+                    {{-- <div class="camp_formulari_flex">
                         <label class="label_text">Invitacions · de 0 a 4</label>
                         <select class="selector_general" name="Invitacions_Disponibles">
                             @for ($i = 0; $i <= 4; $i++)
                                 <option value="{{ $i }}" @selected((int) old('Invitacions_Disponibles', $alumne->Invitacions_Disponibles) === $i)>{{ $i }}</option>
                             @endfor
                         </select>
-                    </div>
+                    </div> --}}
                     <div class="camp_formulari_flex">
                         <label class="label_text">Puntuació</label>
                         <input type="number" class="input_general input_text" value="{{ old('Puntuacio', $alumne->Puntuacio) }}" name="Puntuacio">

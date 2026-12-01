@@ -81,6 +81,7 @@
             </header>
             <ul>
                 @forelse ($registres as $reg)
+                    @continue($reg->Tipus_Persona === 'convidat')
                     <li
                         class="objecte_llista {{ $registreSeleccionat?->id === $reg->id ? 'seleccionat' : '' }}"
                         style="cursor: pointer;"
@@ -109,7 +110,7 @@
             </ul>
         </section>
 
-        @if ($registreSeleccionat)
+        @if ($registreSeleccionat && $registreSeleccionat->Tipus_Persona !== 'convidat')
             <section class="div_general">
                 <header>
                     <h3 class="text_fitxa">Detall del registre</h3>

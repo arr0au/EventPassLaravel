@@ -46,6 +46,7 @@
             </header>
             <ul>
                 @forelse ($escanejador->matriculacions as $reg)
+                    @continue($reg->Tipus_Persona === 'convidat')
                     <li class="objecte_llista">
                         <h4>{{ trim(($reg->persona?->Nom ?? '') . ' ' . ($reg->persona?->Cognom ?? '')) ?: $reg->persona_id }}</h4>
                         <span>

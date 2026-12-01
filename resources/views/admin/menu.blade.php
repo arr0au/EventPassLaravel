@@ -34,9 +34,9 @@
                     <button type="button" class="boto_general">Gestionar actes i activitats</button>
                 </a>
 
-                <a href="{{ route('convidat.index') }}">
+                {{-- <a href="{{ route('convidat.index') }}">
                     <button type="button" class="boto_general">Consultar invitacions</button>
-                </a>
+                </a> --}}
 
                 <a href="{{ route('admin.consultar_assistents') }}">
                     <button type="button" class="boto_general">Consultar assistents</button>

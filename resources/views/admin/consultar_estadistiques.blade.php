@@ -40,7 +40,7 @@
 
         <section class="div_general">
             <header>
-                <h3 class="text_fitxa">Persones i invitacions</h3>
+                <h3 class="text_fitxa">Persones{{-- i invitacions --}}</h3>
             </header>
 
             <div class="cartes">
@@ -48,18 +48,18 @@
                     <strong>{{ $totalAlumnes }}</strong>
                     <span>alumnes al directori</span>
                 </article>
-                <article>
+                {{-- <article>
                     <strong>{{ $totalConvidats }}</strong>
                     <span>convidats al directori</span>
-                </article>
+                </article> --}}
             </div>
 
             <p class="desc_apartat nota_estadistica_md">
-                {{ $totalDirectori }} persones al directori; {{ $personesUniques }} tenen almenys un registre de
+                {{ $totalAlumnes }}{{-- {{ $totalDirectori }} --}} persones al directori; {{ $personesUniques }} tenen almenys un registre de
                 Matriculació.
             </p>
 
-            <div class="estadistica_capcalera">
+            {{-- <div class="estadistica_capcalera">
                 <div class="estadistica_valor_grup">
                     <span class="estadistica_valor">{{ $invitacionsUtilitzades }} de {{ $invitacionsMaximes }}</span>
                 </div>
@@ -75,7 +75,7 @@
             <p class="desc_apartat nota_estadistica">
                 Màxim: 4 invitacions × {{ $totalAlumnes }} alumnes. Queden {{ $invitacionsDisponibles }} invitacions
                 disponibles.
-            </p>
+            </p> --}}
         </section>
 
         <section class="div_general">

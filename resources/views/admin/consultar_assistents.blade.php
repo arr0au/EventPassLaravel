@@ -34,13 +34,13 @@
             <input type="hidden" name="tipus" value="{{ $tipus }}">
         </form>
 
-        <nav class="nav_petit">
+        {{-- <nav class="nav_petit">
             @foreach (['tots' => 'Tothom', 'alumne' => 'Alumnes', 'convidat' => 'Convidats'] as $valor => $etiqueta)
                 <a href="{{ route('admin.consultar_assistents', ['esdeveniment_id' => $esdevenimentSeleccionat?->id, 'tipus' => $valor]) }}">
                     <button type="button" class="boto_general {{ $tipus === $valor ? 'active' : '' }}">{{ $etiqueta }}</button>
                 </a>
             @endforeach
-        </nav>
+        </nav> --}}
 
         <div class="cartes">
             <article>
@@ -56,7 +56,7 @@
         <section class="div_general div_llista">
             <header>
                 <h3 class="text_fitxa text_indicacio">Assistents</h3>
-                <span class="badge comptador_de_indicacio">{{ $totalAlumnes }} alumnes - {{ $totalConvidats }} convidats</span>
+                <span class="badge comptador_de_indicacio">{{ $totalAlumnes }} alumnes{{-- - {{ $totalConvidats }} convidats --}}</span>
             </header>
             <p class="desc_apartat">Es mostra l'última validació registrada de cada persona.</p>
             <ul>
@@ -65,6 +65,7 @@
                         $ultim = $dades['ultim'];
                         $persona = $dades['persona'];
                     @endphp
+                    @continue($ultim->Tipus_Persona === 'convidat')
                     <li
                         class="objecte_llista {{ $assistentSeleccionat && $assistentSeleccionat['ultim']->persona_id === $dni ? 'seleccionat' : '' }}"
                         style="cursor: pointer;"
@@ -83,7 +84,7 @@
             </ul>
         </section>
 
-        @if ($assistentSeleccionat)
+        @if ($assistentSeleccionat && $assistentSeleccionat['ultim']->Tipus_Persona !== 'convidat')
             @php
                 $ultimSel = $assistentSeleccionat['ultim'];
                 $personaSel = $assistentSeleccionat['persona'];

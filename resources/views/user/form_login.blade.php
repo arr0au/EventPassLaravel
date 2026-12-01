@@ -65,7 +65,7 @@
                 </div>
 
                 <p class="alert_msg">
-                    Admin: usuari · Alumne: correu o DNI/NIE · Escanejador: nom · Convidat: correu i DNI/NIE com a contrasenya.
+                    Admin: usuari · Alumne: correu o DNI/NIE · Escanejador: nom{{-- · Convidat: correu i DNI/NIE com a contrasenya--}}.
                 </p>
 
                 <button class="boto_general boto_continuar boto_ample" type="submit">Entrar</button>

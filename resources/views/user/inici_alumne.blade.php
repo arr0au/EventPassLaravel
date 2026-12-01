@@ -15,7 +15,7 @@
         <header>
             <span class="permisionspacetext">ESPAI D'ALUMNE</span>
             <h2 class="nom_apartat">Hola, {{ $alumne->Nom }} {{ $alumne->Cognom }}</h2>
-            <p class="desc_apartat">Consulta les teves dades, invitacions i assistències.</p>
+            <p class="desc_apartat">Consulta les teves dades{{-- , invitacions --}} i assistències.</p>
         </header>
 
         <section class="div_general div_fitxa">
@@ -26,12 +26,12 @@
             <p><strong class="clau_text">DNI/NIE:</strong> <span class="valor_text">{{ $alumne->DNI_NIE }}</span></p>
             <p><strong class="clau_text">Classe:</strong> <span class="valor_text">{{ $alumne->GrupClasse }}</span></p>
             <p><strong class="clau_text">Correu:</strong> <span class="valor_text">{{ $alumne->Correu }}</span></p>
-            <p><strong class="clau_text">Invitacions disponibles:</strong> <span class="valor_text">{{ $alumne->Invitacions_Disponibles }} de 4</span></p>
+            {{-- <p><strong class="clau_text">Invitacions disponibles:</strong> <span class="valor_text">{{ $alumne->Invitacions_Disponibles }} de 4</span></p> --}}
             <p><strong class="clau_text">QR personal:</strong> <span class="valor_text">{{ $alumne->QR_Personal }}</span></p>
             <img src="{{ route('qr.generar', $alumne->DNI_NIE) }}" alt="Codi QR de {{ $alumne->Nom }}" style="display: block; margin: 12px auto; max-width: 220px;">
         </section>
 
-        <section class="div_general div_llista">
+        {{-- <section class="div_general div_llista">
             <header>
                 <h3 class="text_fitxa text_indicacio">Els meus convidats</h3>
                 <span class="badge comptador_de_indicacio">{{ $alumne->convidats->count() }}</span>
@@ -46,7 +46,7 @@
                     <li class="alert_msg">Encara no tens cap convidat registrat.</li>
                 @endforelse
             </ul>
-        </section>
+        </section> --}}
 
         <section class="div_general div_llista">
             <header>

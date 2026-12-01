@@ -84,7 +84,7 @@
             <p><strong class="clau_text">DNI/NIE:</strong> <span class="valor_text" id="fitxa-dni">—</span></p>
             <p><strong class="clau_text">Classe:</strong> <span class="valor_text" id="fitxa-grup">—</span></p>
             <p><strong class="clau_text">Correu:</strong> <span class="valor_text" id="fitxa-correu">—</span></p>
-            <p><strong class="clau_text">Invitacions disponibles:</strong> <span class="valor_text" id="fitxa-invitacions">—</span></p>
+            {{-- <p><strong class="clau_text">Invitacions disponibles:</strong> <span class="valor_text" id="fitxa-invitacions">—</span></p> --}}
             <p><strong class="clau_text">Puntuació:</strong> <span class="valor_text" id="fitxa-puntuacio">—</span></p>
             <p><strong class="clau_text">QR personal:</strong> <span class="valor_text" id="fitxa-qr">—</span></p>
             <img id="fitxa-qr-img" src="" alt="Codi QR de l'alumne" style="display: block; margin: 12px auto; max-width: 220px;" hidden>
@@ -123,7 +123,9 @@
                 fitxaDni.textContent = dni || '—';
                 fitxaGrup.textContent = item.dataset.grup || '—';
                 fitxaCorreu.textContent = item.dataset.correu || '—';
-                fitxaInvitacions.textContent = `${invitacions} de 4`;
+                if (fitxaInvitacions) {
+                    fitxaInvitacions.textContent = `${invitacions} de 4`;
+                }
                 fitxaPuntuacio.textContent = `${puntuacio} punts`;
                 fitxaQr.textContent = item.dataset.qr || '—';
                 if (fitxaQrImg) {
