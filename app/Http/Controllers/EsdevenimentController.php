@@ -41,6 +41,16 @@ public function index(Request $request)
      */
     public function store(Request $request)
     {
+        $request->validate([
+            'nom' => 'required|string|max:64',
+            'descripcio' => 'required|string',
+            'ubicacio' => 'required|string|max:128',
+            'data' => 'required|date',
+            'hora_inici' => 'required',
+            'hora_finalitzacio' => 'required',
+            'puntuacio' => 'required|integer',
+        ]);
+
         Esdeveniment::create([
             'Nom' => $request->input('nom'),
             'Descripcio' => $request->input('descripcio'),
@@ -74,6 +84,17 @@ public function index(Request $request)
     public function update(Request $request, string $id)
     {
         $esdeveniment = Esdeveniment::findOrFail($id);
+
+        $request->validate([
+            'nom' => 'required|string|max:64',
+            'descripcio' => 'required|string',
+            'ubicacio' => 'required|string|max:128',
+            'data' => 'required|date',
+            'hora_inici' => 'required',
+            'hora_finalitzacio' => 'required',
+            'puntuacio' => 'required|integer',
+        ]);
+
         $esdeveniment->update([
             'Nom' => $request->input('nom'),
             'Descripcio' => $request->input('descripcio'),
@@ -85,7 +106,7 @@ public function index(Request $request)
             'Estat' => $request->boolean('estat'),
         ]);
 
-        return redirect()->route('esdeveniment.index')->with('success', 'Esdeveniment creat correctament.');
+        return redirect()->route('esdeveniment.index')->with('success', 'Esdeveniment actualitzat correctament.');
     }
 
     /**
@@ -95,6 +116,6 @@ public function index(Request $request)
     {
         $esdeveniment->delete();
 
-        return redirect()->back()->with('success', 'Alumno eliminado correctamente');
+        return redirect()->back()->with('success', 'Esdeveniment eliminat correctament.');
     }
 }

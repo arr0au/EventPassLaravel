@@ -31,6 +31,13 @@
         <form class="div_formulari" action="{{ route('alumne.update', $alumne) }}" method="POST">
             @csrf
             @method('PUT')
+            @if ($errors->any())
+                <div class="error_alert">
+                    @foreach ($errors->all() as $error)
+                        <p>{{ $error }}</p>
+                    @endforeach
+                </div>
+            @endif
             <div class="fila_formulari">
                     <div class="camp_formulari_flex">
                         <label class="label_text">Nom</label>

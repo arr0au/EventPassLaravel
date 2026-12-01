@@ -27,6 +27,9 @@
 
 <body>
     <header>
+        <a href="{{ route('admin.menu') }}" class="boto_tornar">
+            <button type="button" class="boto_general boto_tornar">&#8592;</button>
+        </a>
         <h1 id="titol" class="Webtitle">EVENT PASS</h1>
     </header>
     <main>
@@ -50,7 +53,10 @@
     data-nom-complet="{{ $alumne->Nom }} {{ $alumne->Cognom }}"
     data-dni="{{ $alumne->DNI_NIE }}"
     data-correu="{{ $alumne->Correu }}"
-    data-puntuacio="{{ $alumne->Puntuacio }}">
+    data-puntuacio="{{ $alumne->Puntuacio }}"
+    data-grup="{{ $alumne->GrupClasse }}"
+    data-invitacions="{{ $alumne->Invitacions_Disponibles }}"
+    data-qr="{{ $alumne->QR_Personal }}">
     <strong>{{ $alumne->Nom }}</strong>
     <span>{{ $alumne->DNI_NIE }}</span>
     <span>{{ $alumne->Puntuacio}}</span>
@@ -76,8 +82,11 @@
             </header>
             <p><strong class="clau_text">Nom i cognom:</strong> <span class="valor_text" id="fitxa-nom">—</span></p>
             <p><strong class="clau_text">DNI/NIE:</strong> <span class="valor_text" id="fitxa-dni">—</span></p>
+            <p><strong class="clau_text">Classe:</strong> <span class="valor_text" id="fitxa-grup">—</span></p>
             <p><strong class="clau_text">Correu:</strong> <span class="valor_text" id="fitxa-correu">—</span></p>
+            <p><strong class="clau_text">Invitacions disponibles:</strong> <span class="valor_text" id="fitxa-invitacions">—</span></p>
             <p><strong class="clau_text">Puntuació:</strong> <span class="valor_text" id="fitxa-puntuacio">—</span></p>
+            <p><strong class="clau_text">QR personal:</strong> <span class="valor_text" id="fitxa-qr">—</span></p>
         </section>
     </main>
 
@@ -90,8 +99,11 @@
 
             const fitxaNom = document.getElementById('fitxa-nom');
             const fitxaDni = document.getElementById('fitxa-dni');
+            const fitxaGrup = document.getElementById('fitxa-grup');
             const fitxaCorreu = document.getElementById('fitxa-correu');
+            const fitxaInvitacions = document.getElementById('fitxa-invitacions');
             const fitxaPuntuacio = document.getElementById('fitxa-puntuacio');
+            const fitxaQr = document.getElementById('fitxa-qr');
 
             const seleccionarItem = (item) => {
                 if (!item || !fitxaNom) return;
@@ -103,10 +115,14 @@
                 item.classList.add('seleccionat');
 
                 const puntuacio = item.dataset.puntuacio ?? '0';
+                const invitacions = item.dataset.invitacions ?? '0';
                 fitxaNom.textContent = (item.dataset.nomComplet || '').trim() || '—';
                 fitxaDni.textContent = item.dataset.dni || '—';
+                fitxaGrup.textContent = item.dataset.grup || '—';
                 fitxaCorreu.textContent = item.dataset.correu || '—';
+                fitxaInvitacions.textContent = `${invitacions} de 4`;
                 fitxaPuntuacio.textContent = `${puntuacio} punts`;
+                fitxaQr.textContent = item.dataset.qr || '—';
             };
 
             items.forEach((item) => {

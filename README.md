@@ -8,12 +8,10 @@ Este programa está hecho para gestionar eventos de forma dinámica y comodá de
 Desde esta ventana se pueden gestionar los alumnos que tenemos en la base de datos que está vinculada a nuestra página, desde ahí se puede ver la lista de alumnos que tenemos, una barra de buscador para buscar el alumno, y dentro de la lista tenemos los alumnos, con su nombre, DNI/NIE, y al final del objeto su puntaje.
 Justo debajo de la lista que mostrará máximo 4 alumnos, aparecerá una ficha de alumno abajo de la lista, con la información más detallada, incluyendo el correo, QR personal y invitaciones disponibles.
 
-### Dar de alta o importar alumnos
-En esta ventana podremos añadir a los alumnos dentro de la base de datos, nada más entrar un nuestra ventana, aparecerá una mini ventana que nos dejará crear un alumno de forma manual, con el nombre, apellido, DNI / NIE, correo electrónico, contraseña inicial, invitaciones y la puntuación inicial (además de un pequeño recordatorio de que el QR personal se generará de forma automática), y hay un botón debajo para crear al alumno.
+### Dar de alta alumnos
+En esta ventana podremos añadir a los alumnos dentro de la base de datos. Nada más entrar, aparecerá un formulario que nos dejará crear un alumno de forma manual, con el nombre, apellido, DNI / NIE, correo electrónico, contraseña inicial, grupo/clase, invitaciones y la puntuación inicial (además de un pequeño recordatorio de que el QR personal se generará de forma automática), y un botón debajo para crear al alumno.
 
-Luego más abajo nos da la opción de importar alumnos a través de un archivo .csv (hoja de calculo), y no solo eso, si no que nos deja descargar una plantilla de CSV, después de estos 2 botones, sale un pequeño texto con las columnas requeridas de la plantilla,además a la hora de subir un archivo, hay una pestaña de previsualización donde podemos ver los errores que hay en el archivo y nos dice cual es el fallo, y nos da la opción de volver a validar los alumnos, y hay un botón que se desmarcará cuando el CSV esté correcto.
-
-Y por último de esta pestaña, nos da la opción de eliminar cualquier alumno de la lista que tenemos en la base de datos, si selecionamos un alumno, nos salta un pequeño texto en rojo a modo de advertencia que nos dice si queremos borrar a ese usuario, y abajo salen 2 botones, uno donde nos deja cancelar la selección, y otro que nos deja borrar al alumno.
+Desde la lista de alumnos también tenemos la opción de eliminar cualquier alumno de la base de datos con confirmación previa.
 
 ### Consultar invitaciones
 

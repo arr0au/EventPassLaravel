@@ -22,6 +22,13 @@
         <form class="div_formulari" action="{{ route('esdeveniment.update', $esdeveniment) }}" method="POST">
             @csrf
             @method('PUT')
+            @if ($errors->any())
+                <div class="error_alert">
+                    @foreach ($errors->all() as $error)
+                        <p>{{ $error }}</p>
+                    @endforeach
+                </div>
+            @endif
             <label class="label_text">Nom de l'acte</label>
             <input type="text" class="input_general input_text" value="{{ old('nom', $esdeveniment->Nom) }}" name="nom" required>
 

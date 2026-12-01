@@ -21,26 +21,33 @@
         </header>
         <form class="div_formulari" action="{{ route('esdeveniment.store') }}" method="POST">
             @csrf
+            @if ($errors->any())
+                <div class="error_alert">
+                    @foreach ($errors->all() as $error)
+                        <p>{{ $error }}</p>
+                    @endforeach
+                </div>
+            @endif
             <label class="label_text">Nom de l'acte</label>
-            <input type="text" class="input_general input_text" value="" name="nom" required>
+            <input type="text" class="input_general input_text" value="{{ old('nom') }}" name="nom" required>
 
                 <label class="label_text">Descripció</label>
-                <textarea class="input_general input_text" name="descripcio" required></textarea>
+                <textarea class="input_general input_text" name="descripcio" required>{{ old('descripcio') }}</textarea>
 
                 <label class="label_text">Ubicació</label>
-                <input type="text" class="input_general input_text" value="" name="ubicacio" required>
+                <input type="text" class="input_general input_text" value="{{ old('ubicacio') }}" name="ubicacio" required>
 
                 <label class="label_text">Data</label>
                 <input type="date" class="input_general" value="{{ old('data', now()->toDateString()) }}" name="data" required>
 
                 <label class="label_text">Hora d'inici</label>
-                <input type="time" class="input_general" value="" name="hora_inici" required>
+                <input type="time" class="input_general" value="{{ old('hora_inici') }}" name="hora_inici" required>
 
                 <label class="label_text">Hora de finalització</label>
-                <input type="time" class="input_general" value="" name="hora_finalitzacio" required>
+                <input type="time" class="input_general" value="{{ old('hora_finalitzacio') }}" name="hora_finalitzacio" required>
 
                 <label class="label_text">Puntuació de l'activitat</label>
-                <input type="number" class="input_general" value="" name="puntuacio" required>
+                <input type="number" class="input_general" value="{{ old('puntuacio') }}" name="puntuacio" required>
 
                 <label class="label_text">Estat</label>
                 <div>

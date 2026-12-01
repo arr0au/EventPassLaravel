@@ -20,7 +20,7 @@
             <p id="text-petit-titol" class="desc_apartat">La classificació segons la puntuació de cada alumne.</p>
         </header>
 
-        <form method="GET" action="{{ route('admin.consultar_ranquing') }}">
+        <form method="GET" action="{{ route('admin.consultar_ranquing') }}" class="div_formulari">
             <input
                 type="search"
                 name="buscar"
@@ -28,7 +28,25 @@
                 class="input_general input_text"
                 placeholder="Cerca per nom o DNI/NIE"
             >
+            <input
+                type="search"
+                name="classe"
+                value="{{ $classe }}"
+                class="input_general input_text"
+                placeholder="Filtra per classe (ex: 2DAW, DAW...)"
+            >
+            <button type="submit" class="boto_general boto_continuar">Filtrar</button>
         </form>
+
+        @if ($millorClasse)
+            <section class="div_general">
+                <header>
+                    <span class="permisionspacetext">MILLOR CLASSE</span>
+                    <span class="badge">{{ $millorClasse->total_punts }} punts</span>
+                </header>
+                <h3 class="text_fitxa">{{ $millorClasse->GrupClasse }}</h3>
+            </section>
+        @endif
 
         @if ($primer)
             <section class="div_general">
@@ -52,10 +70,10 @@
                     <li
                         class="objecte_llista {{ $seleccionat?->id === $alumne->id ? 'seleccionat' : '' }}"
                         style="cursor: pointer;"
-                        onclick="window.location='{{ route('admin.consultar_ranquing', ['buscar' => $buscar, 'seleccionat' => $alumne->id]) }}'"
+                        onclick="window.location='{{ route('admin.consultar_ranquing', ['buscar' => $buscar, 'classe' => $classe, 'seleccionat' => $alumne->id]) }}'"
                     >
                         <strong>{{ $posicions[$alumne->id] }}. {{ $alumne->Nom }} {{ $alumne->Cognom }}</strong>
-                        <span>{{ $alumne->DNI_NIE }}</span>
+                        <span>{{ $alumne->GrupClasse }} · {{ $alumne->DNI_NIE }}</span>
                         <span>{{ $alumne->Puntuacio }} punts</span>
                     </li>
                 @empty
@@ -72,6 +90,7 @@
                 </header>
                 <p><strong class="clau_text">Nom i cognom:</strong> <span class="valor_text">{{ $seleccionat->Nom }} {{ $seleccionat->Cognom }}</span></p>
                 <p><strong class="clau_text">DNI/NIE:</strong> <span class="valor_text">{{ $seleccionat->DNI_NIE }}</span></p>
+                <p><strong class="clau_text">Classe:</strong> <span class="valor_text">{{ $seleccionat->GrupClasse }}</span></p>
                 <p><strong class="clau_text">Correu:</strong> <span class="valor_text">{{ $seleccionat->Correu }}</span></p>
                 <p><strong class="clau_text">Puntuació:</strong> <span class="valor_text">{{ $seleccionat->Puntuacio }} punts</span></p>
 

@@ -70,6 +70,9 @@
 </head>
 <body>
     <header>
+        <a href="{{ route('admin.menu') }}" class="boto_tornar">
+            <button type="button" class="boto_general boto_tornar">&#8592;</button>
+        </a>
         <h1 id="titol" class="Webtitle">EventPass</h1>
     </header>
     <main>

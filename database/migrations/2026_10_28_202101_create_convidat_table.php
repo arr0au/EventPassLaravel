@@ -20,7 +20,8 @@ return new class extends Migration
             $table->string("QR_Personal", 256);
             $table->foreignId("alumne_id")
                 ->constrained("alumne")
-                ->cascadeOnUpdate();
+                ->cascadeOnUpdate()
+                ->cascadeOnDelete();
             $table->timestamps();           
         });
     }

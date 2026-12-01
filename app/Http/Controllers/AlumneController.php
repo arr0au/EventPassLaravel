@@ -100,6 +100,17 @@ class AlumneController extends Controller
     {
         $alumne = Alumne::findOrFail($id);
 
+        $request->validate([
+            'DNI_NIE' => "required|string|size:9|unique:alumne,DNI_NIE,{$alumne->id}",
+            'Nom' => 'required|string|max:32',
+            'Cognom' => 'required|string|max:32',
+            'Correu' => 'required|email|max:128',
+            'Contrasenya' => 'nullable|string|max:128',
+            'Invitacions_Disponibles' => 'nullable|integer|min:0|max:4',
+            'Puntuacio' => 'nullable|integer',
+            'GrupClasse' => 'nullable|string|max:32',
+        ]);
+
         $dades = [
             'DNI_NIE' => $request->DNI_NIE,
             'Nom' => $request->Nom,
@@ -201,6 +212,7 @@ class AlumneController extends Controller
     public function ranquing(Request $request)
     {
         $buscar = trim((string) $request->input('buscar'));
+        $classe = trim((string) $request->input('classe'));
 
         $totsAlumnes = Alumne::orderBy('Puntuacio', 'desc')
             ->orderBy('Nom')
@@ -213,14 +225,23 @@ class AlumneController extends Controller
 
         $primer = $totsAlumnes->first();
 
-        $alumnes = $buscar === ''
-            ? $totsAlumnes
-            : $totsAlumnes->filter(function (Alumne $alumne) use ($buscar) {
-                $terme = mb_strtolower($buscar);
+        $millorClasse = Alumne::selectRaw('GrupClasse, SUM(Puntuacio) as total_punts')
+            ->groupBy('GrupClasse')
+            ->orderByDesc('total_punts')
+            ->first();
 
-                return str_contains(mb_strtolower($alumne->Nom . ' ' . $alumne->Cognom), $terme)
-                    || str_contains(mb_strtolower($alumne->DNI_NIE), $terme);
-            })->values();
+        $alumnes = Alumne::query()
+            ->when($buscar !== '', function ($query) use ($buscar) {
+                $query->where(function ($q) use ($buscar) {
+                    $q->where('Nom', 'like', "%{$buscar}%")
+                        ->orWhere('Cognom', 'like', "%{$buscar}%")
+                        ->orWhere('DNI_NIE', 'like', "%{$buscar}%");
+                });
+            })
+            ->when($classe !== '', fn ($q) => $q->where('GrupClasse', 'like', "%{$classe}%"))
+            ->orderBy('Puntuacio', 'desc')
+            ->orderBy('Nom')
+            ->get();
 
         $seleccionat = $request->filled('seleccionat')
             ? $alumnes->firstWhere('id', (int) $request->input('seleccionat'))
@@ -231,10 +252,12 @@ class AlumneController extends Controller
         return view('admin.consultar_ranquing', compact(
             'alumnes',
             'primer',
+            'millorClasse',
             'seleccionat',
             'posicions',
             'posicioSeleccionat',
-            'buscar'
+            'buscar',
+            'classe'
         ));
     }
 }

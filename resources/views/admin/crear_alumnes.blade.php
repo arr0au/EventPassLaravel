@@ -29,26 +29,33 @@
             </header>
 
             <form method="POST" class="div_formulari formulari_alta" action="{{ route('alumne.store') }}">
-            @csrf    
+            @csrf
+            @if ($errors->any())
+                <div class="error_alert">
+                    @foreach ($errors->all() as $error)
+                        <p>{{ $error }}</p>
+                    @endforeach
+                </div>
+            @endif
             <div class="fila_formulari">
                     <div class="camp_formulari_flex">
                         <label class="label_text">Nom</label>
-                        <input type="text" class="input_general" name="Nom">
+                        <input type="text" class="input_general" name="Nom" value="{{ old('Nom') }}">
                     </div>
                     <div class="camp_formulari_flex">
                         <label class="label_text">Cognom</label>
-                        <input type="text" class="input_general" name="Cognom">
+                        <input type="text" class="input_general" name="Cognom" value="{{ old('Cognom') }}">
                     </div>
                 </div>
 
                 <div class="camp_formulari">
                     <label class="label_text">DNI/NIE · 9 caràcters</label>
-                    <input type="text" class="input_general" name="DNI_NIE">
+                    <input type="text" class="input_general" name="DNI_NIE" value="{{ old('DNI_NIE') }}">
                 </div>
 
                 <div class="camp_formulari">
                     <label class="label_text">Correu electrònic</label>
-                    <input type="email" class="input_general" name="Correu">
+                    <input type="email" class="input_general" name="Correu" value="{{ old('Correu') }}">
                 </div>
 
                 <div class="camp_formulari">
