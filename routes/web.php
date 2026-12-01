@@ -8,7 +8,10 @@ use App\Http\Controllers\EscanejadorController;
 use App\Http\Controllers\EsdevenimentController;
 use App\Http\Controllers\MatriculacioController;
 use App\Http\Controllers\PuntControlController;
+use App\Http\Controllers\QRController;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/qr/{dni?}', [QRController::class, 'generar'])->name('qr.generar');
 
 Route::redirect('/', '/login');
 Route::get('/login', [AuthController::class, 'mostrarLogin'])->name('login');

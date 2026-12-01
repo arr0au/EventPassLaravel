@@ -68,3 +68,13 @@ En nuestra página principal de usuario
 | Alumne | `alumne@test.cat` o `99999999A` | `1234` | `/espai/alumne` |
 | Convidat | `convidat@test.cat` o `99999999C` | `99999999C` | `/espai/convidat` |
 | Escanejador | `escanejador` | `1234` | `/espai/escanejador` |
+
+
+Aules d'exposicións:
+
+A17
+A18
+Aula Idiomes
+A21
+Biblioteca
+

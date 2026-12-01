@@ -87,6 +87,7 @@
             <p><strong class="clau_text">Invitacions disponibles:</strong> <span class="valor_text" id="fitxa-invitacions">—</span></p>
             <p><strong class="clau_text">Puntuació:</strong> <span class="valor_text" id="fitxa-puntuacio">—</span></p>
             <p><strong class="clau_text">QR personal:</strong> <span class="valor_text" id="fitxa-qr">—</span></p>
+            <img id="fitxa-qr-img" src="" alt="Codi QR de l'alumne" style="display: block; margin: 12px auto; max-width: 220px;" hidden>
         </section>
     </main>
 
@@ -104,6 +105,7 @@
             const fitxaInvitacions = document.getElementById('fitxa-invitacions');
             const fitxaPuntuacio = document.getElementById('fitxa-puntuacio');
             const fitxaQr = document.getElementById('fitxa-qr');
+            const fitxaQrImg = document.getElementById('fitxa-qr-img');
 
             const seleccionarItem = (item) => {
                 if (!item || !fitxaNom) return;
@@ -116,13 +118,23 @@
 
                 const puntuacio = item.dataset.puntuacio ?? '0';
                 const invitacions = item.dataset.invitacions ?? '0';
+                const dni = item.dataset.dni || '';
                 fitxaNom.textContent = (item.dataset.nomComplet || '').trim() || '—';
-                fitxaDni.textContent = item.dataset.dni || '—';
+                fitxaDni.textContent = dni || '—';
                 fitxaGrup.textContent = item.dataset.grup || '—';
                 fitxaCorreu.textContent = item.dataset.correu || '—';
                 fitxaInvitacions.textContent = `${invitacions} de 4`;
                 fitxaPuntuacio.textContent = `${puntuacio} punts`;
                 fitxaQr.textContent = item.dataset.qr || '—';
+                if (fitxaQrImg) {
+                    if (dni) {
+                        fitxaQrImg.src = `{{ url('/qr') }}/${encodeURIComponent(dni)}`;
+                        fitxaQrImg.hidden = false;
+                    } else {
+                        fitxaQrImg.removeAttribute('src');
+                        fitxaQrImg.hidden = true;
+                    }
+                }
             };
 
             items.forEach((item) => {

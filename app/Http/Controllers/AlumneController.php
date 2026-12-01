@@ -9,7 +9,6 @@ use App\Models\Esdeveniment;
 use App\Models\Matriculacio;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
-use Linkxtr\QrCode\Facades\QrCode;
 
 class AlumneController extends Controller
 {
@@ -70,19 +69,9 @@ class AlumneController extends Controller
      * Display the specified resource.
      */
     public function show(Alumne $alumne)
-   {
-    abort_if(
-        empty($alumne->QR_Personal),
-        409,
-        'Este alumno todavía no tiene un token QR.'
-    );
-
-    $qr = QrCode::size(300)
-        ->format('svg')
-        ->generate($alumne->QR_Personal);
-
-    return view('alumnes.show', compact('alumne', 'qr'));
-}
+    {
+        return redirect()->route('qr.generar', $alumne->DNI_NIE);
+    }
 
     /**
      * Show the form for editing the specified resource.

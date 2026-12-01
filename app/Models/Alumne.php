@@ -9,7 +9,7 @@
 
     class Alumne extends Model
     {
-         protected $table = "alumne";
+        protected $table = "alumne";
         protected $fillable = ['DNI_NIE', 'Nom', 'Cognom','Correu','Contrasenya', 'Invitacions_Disponibles', 'Puntuacio', 'GrupClasse'];
         protected static function booted(): void
             {
