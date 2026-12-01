@@ -260,4 +260,12 @@ class AlumneController extends Controller
             'classe'
         ));
     }
+
+    public function inici(Request $request)
+    {
+        $alumne = Alumne::with(['convidats', 'matriculacions.esdeveniment'])
+            ->findOrFail($request->session()->get('usuari_id'));
+
+        return view('user.inici_alumne', compact('alumne'));
+    }
 }

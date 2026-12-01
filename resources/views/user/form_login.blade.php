@@ -18,21 +18,35 @@
             <p id="text-petit-titol" class="desc_apartat">Introdueix les teves credencials per iniciar sessió.</p>
         </header>
 
+        @if (session('success'))
+            <p class="alert_msg">{{ session('success') }}</p>
+        @endif
+
+        @if ($errors->any())
+            <div class="error_alert">
+                @foreach ($errors->all() as $error)
+                    <p>{{ $error }}</p>
+                @endforeach
+            </div>
+        @endif
+
         <section class="div_general">
             <header>
                 <h3 class="text_fitxa">Inici de sessió</h3>
             </header>
 
-            <form id="login-form" class="div_formulari formulari_alta">
+            <form id="login-form" class="div_formulari formulari_alta" method="POST" action="{{ route('login.post') }}">
+                @csrf
                 <div class="camp_formulari">
-                    <label class="label_text" for="email">Correu electrònic</label>
+                    <label class="label_text" for="identificador">Usuari, correu o DNI/NIE</label>
                     <input
-                        id="email"
-                        name="email"
-                        type="email"
+                        id="identificador"
+                        name="identificador"
+                        type="text"
+                        value="{{ old('identificador') }}"
                         class="input_general input_text"
-                        autocomplete="email"
-                        placeholder="tu@correu.com"
+                        autocomplete="username"
+                        placeholder="tu@correu.com o usuari"
                         required
                     >
                 </div>
@@ -50,7 +64,9 @@
                     >
                 </div>
 
-                <p id="form-message" class="error_alert" role="status" aria-live="polite" hidden></p>
+                <p class="alert_msg">
+                    Admin: usuari · Alumne: correu o DNI/NIE · Escanejador: nom · Convidat: correu i DNI/NIE com a contrasenya.
+                </p>
 
                 <button class="boto_general boto_continuar boto_ample" type="submit">Entrar</button>
             </form>

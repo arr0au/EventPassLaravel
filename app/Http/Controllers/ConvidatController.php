@@ -35,6 +35,14 @@ class ConvidatController extends Controller
         return view('admin.consultar_invitacions', compact('convidats', 'seleccionat', 'buscar'));
     }
 
+    public function inici(Request $request)
+    {
+        $convidat = Convidat::with(['alumne', 'matriculacions.esdeveniment'])
+            ->findOrFail($request->session()->get('usuari_id'));
+
+        return view('user.inici_convidat', compact('convidat'));
+    }
+
     /**
      * Show the form for creating a new resource.
      */

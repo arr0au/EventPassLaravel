@@ -85,7 +85,7 @@ class AdministradorController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()
-            ->route('admin.menu')
+            ->route('login')
             ->with('success', "S'ha tancat la sessió correctament.");
     }
 

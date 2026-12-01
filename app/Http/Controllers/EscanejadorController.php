@@ -2,10 +2,27 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Escanejador;
+use App\Models\Esdeveniment;
 use Illuminate\Http\Request;
 
 class EscanejadorController extends Controller
 {
+    public function inici(Request $request)
+    {
+        $escanejador = Escanejador::with([
+            'matriculacions' => fn ($query) => $query
+                ->with(['persona', 'esdeveniment'])
+                ->orderByDesc('Data')
+                ->orderByDesc('Hora'),
+        ])->findOrFail($request->session()->get('usuari_id'));
+
+        $esdevenimentsActius = Esdeveniment::where('Estat', true)
+            ->orderBy('Data')
+            ->get();
+
+        return view('user.inici_escanejador', compact('escanejador', 'esdevenimentsActius'));
+    }
     /**
      * Display a listing of the resource.
      */

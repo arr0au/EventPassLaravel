@@ -52,10 +52,19 @@ En nuestra pestaña de configuración, podemos ver la información de administra
 
 ## Archivos de inicio de sesión de alumno, usuarios e invitados.
 
-### Inició de sesión
+### Inicio de sesión
 
 Nuestra ventana de inicio de sesión, cuenta con una ventana simple donde según que se introduzca, podremos entrar como Administrador de la página, o como un alumno, tambíen, tenemos un pequeño botón para restablecer la contraseña, o para contactar con el soporte de la página.
 
 ### Página principal
 
 En nuestra página principal de usuario
+
+## Comptes principals de exemple:
+
+| Rol | Identificador | Contraseña | Redirige a |
+| --- | --- | --- | --- |
+| Administrador | `admin` | `1234` | `/admin` |
+| Alumne | `alumne@test.cat` o `99999999A` | `1234` | `/espai/alumne` |
+| Convidat | `convidat@test.cat` o `99999999C` | `99999999C` | `/espai/convidat` |
+| Escanejador | `escanejador` | `1234` | `/espai/escanejador` |
