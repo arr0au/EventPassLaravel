@@ -2,9 +2,9 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Administrador;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class AdminUserSeeder extends Seeder
 {
@@ -13,11 +13,9 @@ class AdminUserSeeder extends Seeder
      */
     public function run(): void
     {
-         DB::table('administrador')-> insert([
-            [
-                'Usuari' => 'admin',
-                'Contrasenya' => '1234'
-            ]
-        ]);
+        Administrador::updateOrCreate(
+            ['Usuari' => 'admin'],
+            ['Contrasenya' => Hash::make('1234')],
+        );
     }
 }
