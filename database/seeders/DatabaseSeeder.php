@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             /**AlumneSeeder::class,
             ConvidatSeeder::class,**/
+            AdminUserSeeder::class,
             EsdevenimentSeeder::class,
             //MatriculacioSeeder::class,
         ]);

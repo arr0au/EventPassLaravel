@@ -69,7 +69,7 @@ class EsdevenimentSeeder extends Seeder
                 'Descripcio' => "Taller sobre IA",
                 'Ubicacio' => 'A19',
                 'Data' => '2026-12-18',
-                'Hora_Inici' => '15:00:00',
+                'Hora_Inici' => '15:00:00', 
                 'Hora_Finalitzacio' => '17:00:00',
                 'Puntuacio' => 1,
                 'Estat' => true
