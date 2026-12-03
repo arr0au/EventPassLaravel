@@ -26,7 +26,16 @@
             <p><strong class="clau_text">DNI/NIE:</strong> <span class="valor_text">{{ $convidat->DNI_NIE }}</span></p>
             <p><strong class="clau_text">Correu:</strong> <span class="valor_text">{{ $convidat->Correu }}</span></p>
             <p><strong class="clau_text">QR personal:</strong> <span class="valor_text">{{ $convidat->QR_Personal }}</span></p>
-            <img src="{{ route('qr.generar', $convidat->DNI_NIE) }}" alt="Codi QR de {{ $convidat->Nom }}" style="display: block; margin: 12px auto; max-width: 220px;">
+            <div class="qr_contenidor">
+                <img
+                    src="{{ route('qr.generar', $convidat->DNI_NIE) }}"
+                    alt="Codi QR de {{ $convidat->Nom }}"
+                    class="qr_imatge"
+                    width="220"
+                    height="220"
+                >
+                <small class="qr_peu">{{ $convidat->DNI_NIE }}</small>
+            </div>
             @if ($convidat->alumne)
                 <p>
                     <strong class="clau_text">Convidat per:</strong>

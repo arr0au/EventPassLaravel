@@ -28,7 +28,16 @@
             <p><strong class="clau_text">Correu:</strong> <span class="valor_text">{{ $alumne->Correu }}</span></p>
             {{-- <p><strong class="clau_text">Invitacions disponibles:</strong> <span class="valor_text">{{ $alumne->Invitacions_Disponibles }} de 4</span></p> --}}
             <p><strong class="clau_text">QR personal:</strong> <span class="valor_text">{{ $alumne->QR_Personal }}</span></p>
-            <img src="{{ route('qr.generar', $alumne->DNI_NIE) }}" alt="Codi QR de {{ $alumne->Nom }}" style="display: block; margin: 12px auto; max-width: 220px;">
+            <div class="qr_contenidor">
+                <img
+                    src="{{ route('qr.generar', $alumne->DNI_NIE) }}"
+                    alt="Codi QR de {{ $alumne->Nom }}"
+                    class="qr_imatge"
+                    width="220"
+                    height="220"
+                >
+                <small class="qr_peu">{{ $alumne->DNI_NIE }}</small>
+            </div>
         </section>
 
         {{-- <section class="div_general div_llista">

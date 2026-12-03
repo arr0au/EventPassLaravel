@@ -20,30 +20,32 @@ class QRController extends Controller
         $rol = $request->session()->get('rol');
         $usuariId = $request->session()->get('usuari_id');
 
+        $dniNormalitzat = $dni !== null ? trim($dni) : null;
+
         if ($rol === 'admin') {
-            $persona = $dni
-                ? (Alumne::where('DNI_NIE', $dni)->first() ?? Convidat::where('DNI_NIE', $dni)->first())
+            $persona = $dniNormalitzat
+                ? (Alumne::where('DNI_NIE', $dniNormalitzat)->first() ?? Convidat::where('DNI_NIE', $dniNormalitzat)->first())
                 : Alumne::first();
             abort_unless($persona, 404);
         } elseif ($rol === 'alumne') {
             $alumne = Alumne::with('convidats')->findOrFail($usuariId);
-            if ($dni === null || strcasecmp($dni, $alumne->DNI_NIE) === 0) {
+            if ($dniNormalitzat === null || strcasecmp($dniNormalitzat, trim($alumne->DNI_NIE)) === 0) {
                 $persona = $alumne;
             } else {
                 $persona = $alumne->convidats->first(
-                    fn (Convidat $c) => strcasecmp($c->DNI_NIE, $dni) === 0
+                    fn (Convidat $c) => strcasecmp(trim($c->DNI_NIE), $dniNormalitzat) === 0
                 );
                 abort_unless($persona, 403);
             }
         } elseif ($rol === 'convidat') {
             $convidat = Convidat::findOrFail($usuariId);
-            abort_if($dni !== null && strcasecmp($dni, $convidat->DNI_NIE) !== 0, 403);
+            abort_if($dniNormalitzat !== null && strcasecmp($dniNormalitzat, trim($convidat->DNI_NIE)) !== 0, 403);
             $persona = $convidat;
         } else {
             abort(403);
         }
 
-        $qrCode = (string) QrCode::size(250)->generate($persona->DNI_NIE);
+        $qrCode = (string) QrCode::size(250)->margin(2)->generate($persona->DNI_NIE);
 
         return response($qrCode)->header('Content-Type', 'image/svg+xml');
     }

@@ -87,7 +87,9 @@
             {{-- <p><strong class="clau_text">Invitacions disponibles:</strong> <span class="valor_text" id="fitxa-invitacions">—</span></p> --}}
             <p><strong class="clau_text">Puntuació:</strong> <span class="valor_text" id="fitxa-puntuacio">—</span></p>
             <p><strong class="clau_text">QR personal:</strong> <span class="valor_text" id="fitxa-qr">—</span></p>
-            <img id="fitxa-qr-img" src="" alt="Codi QR de l'alumne" style="display: block; margin: 12px auto; max-width: 220px;" hidden>
+            <div id="fitxa-qr-contenidor" class="qr_contenidor" hidden>
+                <img id="fitxa-qr-img" src="" alt="Codi QR de l'alumne" class="qr_imatge" width="220" height="220">
+            </div>
         </section>
     </main>
 
@@ -105,6 +107,7 @@
             const fitxaInvitacions = document.getElementById('fitxa-invitacions');
             const fitxaPuntuacio = document.getElementById('fitxa-puntuacio');
             const fitxaQr = document.getElementById('fitxa-qr');
+            const fitxaQrContenidor = document.getElementById('fitxa-qr-contenidor');
             const fitxaQrImg = document.getElementById('fitxa-qr-img');
 
             const seleccionarItem = (item) => {
@@ -128,13 +131,13 @@
                 }
                 fitxaPuntuacio.textContent = `${puntuacio} punts`;
                 fitxaQr.textContent = item.dataset.qr || '—';
-                if (fitxaQrImg) {
+                if (fitxaQrImg && fitxaQrContenidor) {
                     if (dni) {
                         fitxaQrImg.src = `{{ url('/qr') }}/${encodeURIComponent(dni)}`;
-                        fitxaQrImg.hidden = false;
+                        fitxaQrContenidor.hidden = false;
                     } else {
                         fitxaQrImg.removeAttribute('src');
-                        fitxaQrImg.hidden = true;
+                        fitxaQrContenidor.hidden = true;
                     }
                 }
             };
