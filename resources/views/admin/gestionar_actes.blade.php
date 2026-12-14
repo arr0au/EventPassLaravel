@@ -13,66 +13,16 @@
             border-radius: 2px;
         }
 
-        .div_llista ul li.objecte_llista {
-            flex-direction: column;
-            align-items: stretch;
-            gap: 10px;
-        }
-
         .div_llista ul li.objecte_llista:hover,
         .div_llista ul li.objecte_llista.seleccionat {
             background-color: var(--bg-soft-green);
             border-color: var(--brand-green);
         }
-
-        .acte_capcalera {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            gap: 10px;
-        }
-
-        .acte_info {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-            min-width: 0;
-        }
-
-        .acte_info strong {
-            word-break: break-word;
-        }
-
-        .acte_horari {
-            font-size: 0.84rem;
-            color: var(--text-secondary);
-        }
-
-        .acte_accions {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .acte_accions form {
-            display: inline-flex;
-            margin: 0;
-        }
-
-        .acte_accions .boto_general,
-        .acte_accions button {
-            padding: 7px 12px;
-            font-size: 0.84rem;
-            border-radius: var(--radius-sm);
-        }
     </style>
 </head>
 <body>
     <header>
-        <a href="{{ route('admin.menu') }}" class="boto_tornar">
-            <button type="button" class="boto_general boto_tornar">&#8592;</button>
-        </a>
+        <a href="{{ route('admin.menu') }}" class="boto_general boto_tornar" aria-label="Tornar">&#8592;</a>
         <h1 id="titol" class="Webtitle">EventPass</h1>
     </header>
     <main>
@@ -82,13 +32,23 @@
             <p id="text-petit-titol" class="desc_apartat">Organitza els actes, els horaris i la puntuació.</p>
         </header>
 
+        @if (session('success'))
+            <p class="alert_msg">{{ session('success') }}</p>
+        @endif
+
         <input
             type="search"
             id="cercador"
             class="input_general input_text"
             placeholder="Cerca un acte o una activitat"
         >
-        <button type="button" onclick="window.location='{{ route('esdeveniment.create') }}'" class="boto_general boto_continuar">Crear un acte</button>
+        <a href="{{ route('esdeveniment.create') }}" class="boto_general boto_continuar boto_ample">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            <span>Crear un acte</span>
+        </a>
 
         <section class="div_general div_llista">
             <header>
@@ -110,7 +70,7 @@
                     $estatText = $esdeveniment->Estat ? 'Actiu' : 'Inactiu';
                 @endphp
                 <li
-                    class="objecte_llista"
+                    class="objecte_llista objecte_llista_targeta"
                     style="cursor: pointer;"
                     data-id="{{ $esdeveniment->id ?? '' }}"
                     data-nom="{{ $esdeveniment->Nom }}"
@@ -119,21 +79,57 @@
                     data-fi="{{ $horaFi }}"
                     data-estat="{{ $estatText }}"
                 >
-                    <div class="acte_capcalera">
-                        <div class="acte_info">
+                    <div class="targeta_capcalera">
+                        <div class="llista_info">
                             <strong>{{ $esdeveniment->Nom }}</strong>
-                            <span class="acte_horari">{{ $horaInici }} – {{ $horaFi }}</span>
+                            <span class="llista_subtext">{{ $horaInici }} – {{ $horaFi }} · {{ $esdeveniment->Ubicacio }}</span>
                         </div>
                         <span class="{{ $esdeveniment->Estat ? 'badge' : 'null_badge' }}">{{ $estatText }}</span>
                     </div>
-                    <div class="acte_accions">
-                        <button type="button" onclick="window.location='{{ route('esdeveniment.edit', $esdeveniment) }}'" class="boto_general boto_continuar">Editar</button>
-                        <button type="button" onclick="event.stopPropagation(); window.location='{{ route('admin.consultar_assistents', ['esdeveniment_id' => $esdeveniment->id]) }}'" class="boto_general">Assistents</button>
+                    <div class="targeta_accions">
+                        <a
+                            href="{{ route('esdeveniment.edit', $esdeveniment) }}"
+                            class="boto_general boto_continuar boto_accio"
+                            title="Editar"
+                            aria-label="Editar {{ $esdeveniment->Nom }}"
+                        >
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M12 20h9" />
+                                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z" />
+                            </svg>
+                            <span class="boto_accio_text">Editar</span>
+                        </a>
+                        <a
+                            href="{{ route('admin.consultar_assistents', ['esdeveniment_id' => $esdeveniment->id]) }}"
+                            class="boto_general boto_accio"
+                            title="Assistents"
+                            aria-label="Assistents de {{ $esdeveniment->Nom }}"
+                        >
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                <circle cx="9" cy="7" r="4" />
+                                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                            </svg>
+                            <span class="boto_accio_text">Assistents</span>
+                        </a>
                         <form action="{{ route('esdeveniment.destroy', $esdeveniment) }}" method="POST">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="boto_general boto_vermell" onclick="return confirm('¿Seguro que quieres eliminar este evento?')">
-                                Eliminar
+                            <button
+                                type="submit"
+                                class="boto_general boto_vermell boto_accio"
+                                title="Eliminar"
+                                aria-label="Eliminar {{ $esdeveniment->Nom }}"
+                                onclick="return confirm('Segur que vols eliminar aquest acte?')"
+                            >
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="3 6 5 6 21 6" />
+                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                                    <line x1="10" y1="11" x2="10" y2="17" />
+                                    <line x1="14" y1="11" x2="14" y2="17" />
+                                </svg>
+                                <span class="boto_accio_text">Eliminar</span>
                             </button>
                         </form>
                     </div>
@@ -142,6 +138,7 @@
                 <li class="alert_msg">No hi ha actes registrats.</li>
             @endforelse
             </ul>
+            <p id="sense-resultats" class="alert_msg" aria-live="polite" hidden>No s'han trobat actes.</p>
         </section>
 
         <section class="div_general div_fitxa">
@@ -163,6 +160,7 @@
             const input = document.getElementById('cercador');
             const items = document.querySelectorAll('.div_llista ul li.objecte_llista');
             const comptador = document.getElementById('comptador');
+            const senseResultats = document.getElementById('sense-resultats');
 
             const fitxaId = document.getElementById('fitxa-id');
             const fitxaNom = document.getElementById('fitxa-nom');
@@ -226,7 +224,7 @@ items.forEach((item) => {
                 const textNodes = [];
                 let node;
                 while ((node = walker.nextNode())) {
-                    if (node.nodeValue.trim() !== '' && !node.parentElement.closest('button, script, style')) {
+                    if (node.nodeValue.trim() !== '' && !node.parentElement.closest('button, form, a, svg, script, style')) {
                         textNodes.push(node);
                     }
                 }
@@ -269,6 +267,9 @@ items.forEach((item) => {
                 });
 
                 actualitzarComptador(visibles);
+                if (senseResultats) {
+                    senseResultats.hidden = items.length === 0 || visibles > 0;
+                }
             };
 
             input.addEventListener('input', filtrar);

@@ -8,9 +8,7 @@
 </head>
 <body>
     <header>
-        <a href="{{ route('esdeveniment.index') }}" class="boto_tornar">
-            <button type="button" class="boto_general boto_tornar">&#8592;</button>
-        </a>
+        <a href="{{ route('esdeveniment.index') }}" class="boto_general boto_tornar" aria-label="Tornar">&#8592;</a>
         <h1 id="titol" class="Webtitle">EventPass</h1>
     </header>
     <main>
@@ -55,7 +53,7 @@
                     <span class="badge">Actiu</span>
                 </div>
 
-                <button type="submit" class="boto_general boto_continuar">Desar els canvis</button>
+                <button type="submit" class="boto_general boto_continuar boto_ample">Desar els canvis</button>
             </form>
             </main>
             </body>

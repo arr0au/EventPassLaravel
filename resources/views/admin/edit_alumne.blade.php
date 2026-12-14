@@ -3,15 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EventPass - Importar o donar d'alta alumnes</title>
+    <title>EventPass - Editar alumne</title>
     <link href="{{ asset('css/estilos.css') }}" rel="stylesheet">
 </head>
 <body>
 
     <header>
-        <a href="{{ route('alumne.index') }}" class="boto_tornar">
-            <button type="button" class="boto_general boto_tornar">&#8592;</button>
-        </a>
+        <a href="{{ route('alumne.index') }}" class="boto_general boto_tornar" aria-label="Tornar">&#8592;</a>
         <h1 class="Webtitle">EventPass</h1>
     </header>
 
@@ -19,12 +17,12 @@
         <header>
             <span class="permisionspacetext">ESPAI D'ADMINISTRACIÓ</span>
             <h2 class="nom_apartat">Editar alumne</h2>
-            <p class="desc_apartat">Editar alumne. </p>
+            <p class="desc_apartat">Actualitza les dades de la fitxa de l'alumne.</p>
         </header>
 
         <section class="div_general">
             <header>
-                <h3 class="text_fitxa">Edit un alumne</h3>
+                <h3 class="text_fitxa">Editar un alumne</h3>
                 <span class="badge">Edita alumne</span>
             </header>
 
@@ -87,13 +85,13 @@
                 <!-- Alerta d'informació -->
                 <div class="alert_msg alert_amb_icona">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-                    <span>QR personal: es generarà en crear la fitxa. Les dades escrites encara no s'han desat.</span>
+                    <span>El codi QR personal actual es mantindrà en desar els canvis.</span>
                 </div>
 
                 <!-- Botó enviar -->
-                <button type="submit" class="boto_continuar boto_ample">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
-                    Editar Alumne
+                <button type="submit" class="boto_general boto_continuar boto_ample">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+                    Desar canvis
                 </button>
             </form>
         </section>

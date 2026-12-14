@@ -27,9 +27,7 @@
 
 <body>
     <header>
-        <a href="{{ route('admin.menu') }}" class="boto_tornar">
-            <button type="button" class="boto_general boto_tornar">&#8592;</button>
-        </a>
+        <a href="{{ route('admin.menu') }}" class="boto_general boto_tornar" aria-label="Tornar">&#8592;</a>
         <h1 id="titol" class="Webtitle">EVENT PASS</h1>
     </header>
     <main>
@@ -38,8 +36,21 @@
             <h2 id="titolpetit" class="nom_apartat">Llista d'alumnes</h2>
             <p id="text-petit-titol" class="desc_apartat">Consulta l'alumnat i revisa les seves dades.</p>
         </header>
+
+        @if (session('success'))
+            <p class="alert_msg">{{ session('success') }}</p>
+        @endif
+
         <input type="search" id="cercador" class="input_general input_text" placeholder="Cerca un alumne...">
-        <button type="button" onclick="window.location='{{ route('alumne.create') }}'" class="boto_general boto_continuar">Crear un alumne</button>
+        <a href="{{ route('alumne.create') }}" class="boto_general boto_continuar boto_ample">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <line x1="19" y1="8" x2="19" y2="14" />
+                <line x1="22" y1="11" x2="16" y2="11" />
+            </svg>
+            <span>Crear un alumne</span>
+        </a>
         <section class="div_general div_llista" aria-labelledby="titol-cercador">
             <header>
                 <h3 id="titol-cercador" class="text_fitxa text_indicacio">Alumnes</h3>
@@ -57,17 +68,43 @@
     data-grup="{{ $alumne->GrupClasse }}"
     data-invitacions="{{ $alumne->Invitacions_Disponibles }}"
     data-qr="{{ $alumne->QR_Personal }}">
-    <strong>{{ $alumne->Nom }}</strong>
-    <span>{{ $alumne->DNI_NIE }}</span>
-    <span>{{ $alumne->Puntuacio}}</span>
-    <button type="button" onclick="window.location='{{ route('alumne.edit', $alumne) }}'" class="boto_general boto_continuar">Editar</button>
-    <form action="{{ route('alumne.destroy', $alumne) }}" method="POST" style="display:inline;">
-        @csrf
-        @method('DELETE')
-        <button type="submit" onclick="return confirm('¿Seguro que quieres eliminar este alumno?')">
-            Eliminar
-        </button>
-    </form>
+    <div class="llista_info">
+        <strong>{{ $alumne->Nom }} {{ $alumne->Cognom }}</strong>
+        <span class="llista_subtext">{{ $alumne->DNI_NIE }} · {{ $alumne->GrupClasse }} · {{ $alumne->Puntuacio }} {{ $alumne->Puntuacio === 1 ? 'punt' : 'punts' }}</span>
+    </div>
+    <div class="llista_accions">
+        <a
+            href="{{ route('alumne.edit', $alumne) }}"
+            class="boto_general boto_continuar boto_accio"
+            title="Editar"
+            aria-label="Editar {{ $alumne->Nom }} {{ $alumne->Cognom }}"
+        >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z" />
+            </svg>
+            <span class="boto_accio_text">Editar</span>
+        </a>
+        <form action="{{ route('alumne.destroy', $alumne) }}" method="POST">
+            @csrf
+            @method('DELETE')
+            <button
+                type="submit"
+                class="boto_general boto_vermell boto_accio"
+                title="Eliminar"
+                aria-label="Eliminar {{ $alumne->Nom }} {{ $alumne->Cognom }}"
+                onclick="return confirm('Segur que vols eliminar aquest alumne?')"
+            >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="3 6 5 6 21 6" />
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                    <line x1="10" y1="11" x2="10" y2="17" />
+                    <line x1="14" y1="11" x2="14" y2="17" />
+                </svg>
+                <span class="boto_accio_text">Eliminar</span>
+            </button>
+        </form>
+    </div>
 </li>
 @endforeach
 
@@ -178,7 +215,7 @@
                 const textNodes = [];
                 let node;
                 while ((node = walker.nextNode())) {
-                    if (node.nodeValue.trim() !== '' && !node.parentElement.closest('button, script, style')) {
+                    if (node.nodeValue.trim() !== '' && !node.parentElement.closest('button, form, a, svg, script, style')) {
                         textNodes.push(node);
                     }
                 }

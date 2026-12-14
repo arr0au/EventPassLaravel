@@ -8,9 +8,7 @@
 </head>
 <body>
     <header>
-        <a href="{{ route('admin.menu') }}" class="boto_tornar">
-            <button type="button" class="boto_general boto_tornar">&#8592;</button>
-        </a>
+        <a href="{{ route('admin.menu') }}" class="boto_general boto_tornar" aria-label="Tornar">&#8592;</a>
         <h1 id="titol" class="Webtitle">EventPass</h1>
     </header>
     <main>
@@ -81,7 +79,7 @@
                     <input id="nova_contrasenya_confirmation" type="password" name="nova_contrasenya_confirmation" class="input_general input_text" minlength="4" autocomplete="new-password" required>
 
                     <p class="alert_msg">Utilitza una clau que no facis servir en altres serveis. Les contrasenyes es desen xifrades.</p>
-                    <button type="submit" class="boto_general boto_continuar">Desar la contrasenya</button>
+                    <button type="submit" class="boto_general boto_continuar boto_ample">Desar la contrasenya</button>
                 </form>
             </section>
         @endif
@@ -101,7 +99,7 @@
                     @endforeach
                 </select>
                 <p class="alert_msg">Aquesta preferència es desa a la sessió i només afecta la llengua de la interfície.</p>
-                <button type="submit" class="boto_general boto_continuar">Desar la preferència</button>
+                <button type="submit" class="boto_general boto_continuar boto_ample">Desar la preferència</button>
             </form>
         </section>
 
@@ -112,7 +110,7 @@
             <p class="desc_apartat">En acabar, tanca la sessió per protegir l'accés a l'espai d'administració.</p>
             <form method="POST" action="{{ route('admin.configuracio.tancar_sessio') }}">
                 @csrf
-                <button type="submit" class="boto_general boto_vermell">Tancar sessió</button>
+                <button type="submit" class="boto_general boto_vermell boto_ample">Tancar sessió</button>
             </form>
         </section>
     </main>

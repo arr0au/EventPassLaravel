@@ -8,9 +8,7 @@
 </head>
 <body>
     <header>
-        <a href="{{ route('admin.menu') }}" class="boto_tornar">
-            <button type="button" class="boto_general boto_tornar">&#8592;</button>
-        </a>
+        <a href="{{ route('admin.menu') }}" class="boto_general boto_tornar" aria-label="Tornar">&#8592;</a>
         <h1 id="titol" class="Webtitle">EventPass</h1>
     </header>
     <main>
@@ -77,7 +75,9 @@
                             style="cursor: pointer;"
                             onclick="window.location='{{ route('admin.gestio_punts', ['esdeveniment_id' => $acte->id, 'punt' => $nomPunt, 'buscar' => $buscar]) }}'"
                         >
-                            <h4>{{ $nomPunt }}</h4>
+                            <div class="llista_info">
+                                <h4>{{ $nomPunt }}</h4>
+                            </div>
                             <span>{{ $quantitat }} {{ $quantitat === 1 ? 'registre' : 'registres' }}</span>
                         </li>
                     @empty
@@ -111,7 +111,7 @@
                     <p class="alert_msg">
                         El canvi s'aplicarà {{ $totalRegistresPunt === 1 ? 'a 1 registre' : "als {$totalRegistresPunt} registres" }} d'aquest acte que tenen aquest valor.
                     </p>
-                    <button type="submit" class="boto_general boto_continuar">Canviar nom</button>
+                    <button type="submit" class="boto_general boto_continuar boto_ample">Canviar nom</button>
                 </form>
             </section>
         @endif
@@ -142,7 +142,7 @@
                         </select>
 
                         <p class="alert_msg">S'assigna el nou nom al registre seleccionat; no es crea cap punt independent.</p>
-                        <button type="submit" class="boto_general boto_continuar">+ Afegir i assignar punt</button>
+                        <button type="submit" class="boto_general boto_continuar boto_ample">+ Afegir i assignar punt</button>
                     </form>
                 @else
                     <p class="alert_msg">Aquest acte encara no té registres de matriculació als quals assignar un punt.</p>
@@ -174,7 +174,7 @@
                     </select>
 
                     <p class="error_alert">S'eliminarà aquest nom de l'acte, però es conservaran tots els registres d'accés.</p>
-                    <button type="submit" class="boto_general boto_vermell">Eliminar el punt</button>
+                    <button type="submit" class="boto_general boto_vermell boto_ample">Eliminar el punt</button>
                 </form>
             </section>
         @endif

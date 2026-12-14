@@ -65,12 +65,14 @@
             <ul>
                 @forelse ($alumne->matriculacions as $reg)
                     <li class="objecte_llista">
-                        <h4>{{ $reg->esdeveniment?->Nom ?? 'Acte' }}</h4>
-                        <span>
-                            {{ $reg->Data ? \Carbon\Carbon::parse($reg->Data)->format('d/m/Y') : '—' }}
-                            · {{ $reg->Hora ? substr($reg->Hora, 0, 5) : '—' }}
-                            · {{ $reg->Punt_de_control ?: 'Sense punt' }}
-                        </span>
+                        <div class="llista_info">
+                            <h4>{{ $reg->esdeveniment?->Nom ?? 'Acte' }}</h4>
+                            <span class="llista_subtext">
+                                {{ $reg->Data ? \Carbon\Carbon::parse($reg->Data)->format('d/m/Y') : '—' }}
+                                · {{ $reg->Hora ? substr($reg->Hora, 0, 5) : '—' }}
+                                · {{ $reg->Punt_de_control ?: 'Sense punt' }}
+                            </span>
+                        </div>
                         @if ($reg->Validacio_correcta)
                             <span class="badge">Correcta</span>
                         @elseif (! $reg->Hora)

@@ -8,9 +8,7 @@
 </head>
 <body>
     <header>
-        <a href="{{ route('admin.menu') }}" class="boto_tornar">
-            <button type="button" class="boto_general boto_tornar">&#8592;</button>
-        </a>
+        <a href="{{ route('admin.menu') }}" class="boto_general boto_tornar" aria-label="Tornar">&#8592;</a>
         <h1 id="titol" class="Webtitle">EventPass</h1>
     </header>
     <main>
@@ -67,16 +65,23 @@
                         {{ $esdevenimentSeleccionat->Nom }} - {{ \Carbon\Carbon::parse($esdevenimentSeleccionat->Data)->format('d/m/Y') }}
                     </span>
                 @endif
-                <a href="{{ route('admin.consultar_registres', [
-                    'esdeveniment_id' => $esdevenimentId,
-                    'data' => $data,
-                    'resultat' => $resultat,
-                    'punt' => $punt,
-                    'ordre' => $ordre === 'desc' ? 'asc' : 'desc',
-                ]) }}">
-                    <button type="button" class="boto_general">
-                        {{ $ordre === 'desc' ? 'Més recents primer' : 'Més antics primer' }}
-                    </button>
+                <a
+                    href="{{ route('admin.consultar_registres', [
+                        'esdeveniment_id' => $esdevenimentId,
+                        'data' => $data,
+                        'resultat' => $resultat,
+                        'punt' => $punt,
+                        'ordre' => $ordre === 'desc' ? 'asc' : 'desc',
+                    ]) }}"
+                    class="boto_general boto_compacte"
+                >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m3 16 4 4 4-4" />
+                        <path d="M7 20V4" />
+                        <path d="m21 8-4-4-4 4" />
+                        <path d="M17 4v16" />
+                    </svg>
+                    <span>{{ $ordre === 'desc' ? 'Més recents' : 'Més antics' }}</span>
                 </a>
             </header>
             <ul>
@@ -94,15 +99,21 @@
                             'seleccionat' => $reg->id,
                         ]) }}'"
                     >
-                        <h4>{{ trim(($reg->persona?->Nom ?? '') . ' ' . ($reg->persona?->Cognom ?? '')) ?: $reg->persona_id }}</h4>
-                        <span>
-                            {{ $reg->persona_id }}
-                            - {{ $reg->Hora ? substr($reg->Hora, 0, 5) : '—' }}
-                            - {{ $reg->Punt_de_control ?: 'Sense punt' }}
-                        </span>
-                        <span class="{{ $reg->Validacio_correcta ? 'badge' : 'error_badge' }}">
-                            {{ $reg->Validacio_correcta ? 'Correcta' : 'Incorrecta' }}
-                        </span>
+                        <div class="llista_info">
+                            <h4>{{ trim(($reg->persona?->Nom ?? '') . ' ' . ($reg->persona?->Cognom ?? '')) ?: $reg->persona_id }}</h4>
+                            <span class="llista_subtext">
+                                {{ $reg->persona_id }}
+                                · {{ $reg->Hora ? substr($reg->Hora, 0, 5) : 'Sense hora' }}
+                                · {{ $reg->Punt_de_control ?: 'Sense punt' }}
+                            </span>
+                        </div>
+                        @if ($reg->Validacio_correcta)
+                            <span class="badge">Correcta</span>
+                        @elseif (! $reg->Hora)
+                            <span class="null_badge">Matriculat</span>
+                        @else
+                            <span class="error_badge">Incorrecta</span>
+                        @endif
                     </li>
                 @empty
                     <li class="alert_msg">No s'han trobat registres amb els filtres actuals.</li>
@@ -142,9 +153,13 @@
                 </p>
                 <p>
                     <strong class="clau_text">Validació:</strong>
-                    <span class="{{ $registreSeleccionat->Validacio_correcta ? 'badge' : 'error_badge' }}">
-                        {{ $registreSeleccionat->Validacio_correcta ? 'Correcta' : 'Incorrecta' }}
-                    </span>
+                    @if ($registreSeleccionat->Validacio_correcta)
+                        <span class="badge">Correcta</span>
+                    @elseif (! $registreSeleccionat->Hora)
+                        <span class="null_badge">Matriculat</span>
+                    @else
+                        <span class="error_badge">Incorrecta</span>
+                    @endif
                 </p>
 
                 <p class="alert_msg">Es mostra el resultat registrat. No es dedueix cap motiu de la validació incorrecta.</p>

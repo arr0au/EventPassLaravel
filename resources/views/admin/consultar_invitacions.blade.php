@@ -8,9 +8,7 @@
 </head>
 <body>
     <header>
-        <a href="{{ route('admin.menu') }}" class="boto_tornar">
-            <button type="button" class="boto_general boto_tornar">&#8592;</button>
-        </a>
+        <a href="{{ route('admin.menu') }}" class="boto_general boto_tornar" aria-label="Tornar">&#8592;</a>
         <h1 id="titol" class="Webtitle">EventPass</h1>
     </header>
     <main>
@@ -44,10 +42,10 @@
                         style="cursor: pointer;"
                         onclick="window.location='{{ route('convidat.index', ['buscar' => $buscar, 'seleccionat' => $convidat->id]) }}'"
                     >
-                        <h4>{{ $convidat->alumne?->Nom }} {{ $convidat->alumne?->Cognom }}</h4>
-                        <span>{{ $convidat->alumne?->DNI_NIE }}</span>
-                        <span>{{ $convidat->Nom }} {{ $convidat->Cognom }}</span>
-                        <span>{{ $convidat->DNI_NIE }}</span>
+                        <div class="llista_info">
+                            <h4>Convidat: {{ $convidat->Nom }} {{ $convidat->Cognom }} ({{ $convidat->DNI_NIE }})</h4>
+                            <span class="llista_subtext">Convidat per: {{ $convidat->alumne?->Nom }} {{ $convidat->alumne?->Cognom }} ({{ $convidat->alumne?->DNI_NIE }})</span>
+                        </div>
                     </li>
                 @empty
                     <li class="alert_msg">No s'han trobat invitacions.</li>

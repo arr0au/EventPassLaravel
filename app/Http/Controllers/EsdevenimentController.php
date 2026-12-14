@@ -10,23 +10,23 @@ class EsdevenimentController extends Controller
     /**
      * Display a listing of the resource.
      */
-public function index(Request $request)
-{
-    $buscar = trim((string) $request->input('buscar'));
+    public function index(Request $request)
+    {
+        $buscar = trim((string) $request->input('buscar'));
 
-    $esdeveniments = Esdeveniment::query()
-        ->when($buscar !== '', function ($query) use ($buscar) {
-            $query->where(function ($q) use ($buscar) {
-                $q->where('Nom', 'like', "%{$buscar}%")
-                  ->orWhere('Estat', 'like', "%{$buscar}%");
-            });
-        })
-        ->get();
+        $esdeveniments = Esdeveniment::query()
+            ->when($buscar !== '', function ($query) use ($buscar) {
+                $query->where(function ($q) use ($buscar) {
+                    $q->where('Nom', 'like', "%{$buscar}%")
+                        ->orWhere('Estat', 'like', "%{$buscar}%");
+                });
+            })
+            ->get();
 
-    return view('admin.gestionar_actes', [
-        'esdeveniments' => $esdeveniments,
-    ]);
-}
+        return view('admin.gestionar_actes', [
+            'esdeveniments' => $esdeveniments,
+        ]);
+    }
 
     /**
      * Show the form for creating a new resource.
@@ -46,9 +46,9 @@ public function index(Request $request)
             'descripcio' => 'required|string',
             'ubicacio' => 'required|string|max:128',
             'data' => 'required|date',
-            'hora_inici' => 'required',
-            'hora_finalitzacio' => 'required',
-            'puntuacio' => 'required|integer',
+            'hora_inici' => ['required', 'regex:/^\d{2}:\d{2}(:\d{2})?$/'],
+            'hora_finalitzacio' => ['required', 'regex:/^\d{2}:\d{2}(:\d{2})?$/'],
+            'puntuacio' => 'required|integer|min:0',
         ]);
 
         Esdeveniment::create([
@@ -59,8 +59,9 @@ public function index(Request $request)
             'Hora_Inici' => $request->input('hora_inici'),
             'Hora_Finalitzacio' => $request->input('hora_finalitzacio'),
             'Puntuacio' => $request->input('puntuacio'),
-            'Estat' => $request->boolean('estat')
+            'Estat' => $request->boolean('estat'),
         ]);
+
         return redirect()->route('esdeveniment.index')->with('success', 'Esdeveniment creat correctament.');
     }
 
@@ -75,6 +76,7 @@ public function index(Request $request)
     public function edit(string $id)
     {
         $esdeveniment = Esdeveniment::findOrFail($id);
+
         return view('admin.edit_acte', compact('esdeveniment'));
     }
 
@@ -90,9 +92,9 @@ public function index(Request $request)
             'descripcio' => 'required|string',
             'ubicacio' => 'required|string|max:128',
             'data' => 'required|date',
-            'hora_inici' => 'required',
-            'hora_finalitzacio' => 'required',
-            'puntuacio' => 'required|integer',
+            'hora_inici' => ['required', 'regex:/^\d{2}:\d{2}(:\d{2})?$/'],
+            'hora_finalitzacio' => ['required', 'regex:/^\d{2}:\d{2}(:\d{2})?$/'],
+            'puntuacio' => 'required|integer|min:0',
         ]);
 
         $esdeveniment->update([

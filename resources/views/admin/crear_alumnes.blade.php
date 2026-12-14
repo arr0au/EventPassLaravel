@@ -9,9 +9,7 @@
 <body>
 
     <header>
-        <a href="{{ route('alumne.index') }}" class="boto_tornar">
-            <button type="button" class="boto_general boto_tornar">&#8592;</button>
-        </a>
+        <a href="{{ route('alumne.index') }}" class="boto_general boto_tornar" aria-label="Tornar">&#8592;</a>
         <h1 class="Webtitle">EventPass</h1>
     </header>
 
@@ -40,27 +38,27 @@
             <div class="fila_formulari">
                     <div class="camp_formulari_flex">
                         <label class="label_text">Nom</label>
-                        <input type="text" class="input_general" name="Nom" value="{{ old('Nom') }}">
+                        <input type="text" class="input_general" name="Nom" value="{{ old('Nom') }}" required>
                     </div>
                     <div class="camp_formulari_flex">
                         <label class="label_text">Cognom</label>
-                        <input type="text" class="input_general" name="Cognom" value="{{ old('Cognom') }}">
+                        <input type="text" class="input_general" name="Cognom" value="{{ old('Cognom') }}" required>
                     </div>
                 </div>
 
                 <div class="camp_formulari">
                     <label class="label_text">DNI/NIE · 9 caràcters</label>
-                    <input type="text" class="input_general" name="DNI_NIE" value="{{ old('DNI_NIE') }}">
+                    <input type="text" class="input_general" name="DNI_NIE" value="{{ old('DNI_NIE') }}" maxlength="9" required>
                 </div>
 
                 <div class="camp_formulari">
                     <label class="label_text">Correu electrònic</label>
-                    <input type="email" class="input_general" name="Correu" value="{{ old('Correu') }}">
+                    <input type="email" class="input_general" name="Correu" value="{{ old('Correu') }}" required>
                 </div>
 
                 <div class="camp_formulari">
                     <label class="label_text">Contrasenya inicial</label>
-                    <input type="password" class="input_general" name="Contrasenya">
+                    <input type="password" class="input_general" name="Contrasenya" required>
                 </div>
 
                 <div class="camp_formulari">
@@ -90,7 +88,7 @@
                 </div>
 
                 <!-- Botó enviar -->
-                <button type="submit" class="boto_continuar boto_ample">
+                <button type="submit" class="boto_general boto_continuar boto_ample">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
                     Crear alumne
                 </button>

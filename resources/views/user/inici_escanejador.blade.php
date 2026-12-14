@@ -12,9 +12,7 @@
 <body>
     <header>
         @if ($esdevenimentSeleccionat)
-            <a href="{{ route('escanejador.inici') }}" class="boto_tornar">
-                <button type="button" class="boto_general boto_tornar">&#8592;</button>
-            </a>
+            <a href="{{ route('escanejador.inici') }}" class="boto_general boto_tornar" aria-label="Tornar">&#8592;</a>
         @endif
         <h1 id="titol" class="Webtitle">EventPass</h1>
     </header>
@@ -32,6 +30,22 @@
         </header>
 
         @if (! $esdevenimentSeleccionat)
+            @if (session('resultat_qr'))
+                @php($res = session('resultat_qr'))
+                <div
+                    class="{{ $res['correcte'] ? 'alert_msg' : 'error_alert' }}"
+                    role="status"
+                    style="border-width: 2px; border-color: {{ $res['correcte'] ? '#236b4e' : '#a93b33' }};"
+                >
+                    <p style="margin: 0 0 6px;">
+                        <span class="{{ $res['correcte'] ? 'badge' : 'error_badge' }}" style="font-size: 0.95rem;">
+                            {{ $res['titol'] }}
+                        </span>
+                    </p>
+                    <p style="margin: 0;"><strong>{{ $res['missatge'] }}</strong></p>
+                </div>
+            @endif
+
             <section class="div_general div_llista">
                 <header>
                     <h3 class="text_fitxa text_indicacio">Actes actius</h3>
@@ -44,20 +58,40 @@
                             $totalValidats = $acte->matriculacions->where('Validacio_correcta', true)->count();
                         @endphp
                         <li
-                            class="objecte_llista"
+                            class="objecte_llista objecte_llista_targeta"
                             style="cursor: pointer;"
                             onclick="window.location='{{ route('escanejador.inici', ['esdeveniment_id' => $acte->id]) }}'"
                         >
-                            <h4>{{ $acte->Nom }}</h4>
-                            <span>
-                                {{ \Carbon\Carbon::parse($acte->Data)->format('d/m/Y') }}
-                                · {{ substr($acte->Hora_Inici, 0, 5) }}–{{ substr($acte->Hora_Finalitzacio, 0, 5) }}
-                                · {{ $acte->Ubicacio }}
-                            </span>
-                            <span class="badge">{{ $totalValidats }} / {{ $totalMatriculats }} validats</span>
-                            <a href="{{ route('escanejador.inici', ['esdeveniment_id' => $acte->id]) }}" onclick="event.stopPropagation();">
-                                <button type="button" class="boto_general boto_continuar">Escanejar</button>
-                            </a>
+                            <div class="targeta_capcalera">
+                                <div class="llista_info">
+                                    <h4>{{ $acte->Nom }}</h4>
+                                    <span class="llista_subtext">
+                                        {{ \Carbon\Carbon::parse($acte->Data)->format('d/m/Y') }}
+                                        · {{ substr($acte->Hora_Inici, 0, 5) }}–{{ substr($acte->Hora_Finalitzacio, 0, 5) }}
+                                        · {{ $acte->Ubicacio }}
+                                    </span>
+                                </div>
+                                <span class="badge">{{ $totalValidats }} / {{ $totalMatriculats }} validats</span>
+                            </div>
+                            <div class="targeta_accions escanejador_acte_accions">
+                                <a
+                                    href="{{ route('escanejador.inici', ['esdeveniment_id' => $acte->id]) }}"
+                                    class="boto_general boto_continuar boto_escanejar"
+                                    onclick="event.stopPropagation();"
+                                >
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+                                        <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+                                        <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+                                        <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+                                        <rect x="7" y="7" width="4" height="4" />
+                                        <rect x="13" y="7" width="4" height="4" />
+                                        <rect x="7" y="13" width="4" height="4" />
+                                        <path d="M13 13h4v4h-4z" />
+                                    </svg>
+                                    <span>Escanejar</span>
+                                </a>
+                            </div>
                         </li>
                     @empty
                         <li class="alert_msg">No hi ha actes actius en aquest moment.</li>
@@ -83,8 +117,12 @@
                     </span>
                 </p>
                 <p><strong class="clau_text">Ubicació:</strong> <span class="valor_text">{{ $esdevenimentSeleccionat->Ubicacio }}</span></p>
-                <a href="{{ route('escanejador.inici') }}">
-                    <button type="button" class="boto_general">Canviar d'acte</button>
+                <a href="{{ route('escanejador.inici') }}" class="boto_general boto_ample">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M19 12H5" />
+                        <path d="m12 19-7-7 7-7" />
+                    </svg>
+                    <span>Canviar d'acte</span>
                 </a>
             </section>
 
@@ -131,8 +169,12 @@
                         maxlength="64"
                     >
 
-                    <button type="button" id="btn-camera" class="boto_general boto_importar">
-                        Obrir càmera per llegir QR
+                    <button type="button" id="btn-camera" class="boto_general boto_importar boto_ample">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+                            <circle cx="12" cy="13" r="3" />
+                        </svg>
+                        <span id="btn-camera-text">Obrir càmera per llegir QR</span>
                     </button>
                     <div id="qr-reader" style="width: 100%;" hidden></div>
                     <p id="camera-error" class="error_alert" hidden></p>
@@ -161,13 +203,15 @@
                 <ul>
                     @forelse ($registresActe as $reg)
                         <li class="objecte_llista">
-                            <h4>{{ trim(($reg->persona?->Nom ?? '') . ' ' . ($reg->persona?->Cognom ?? '')) ?: $reg->persona_id }}</h4>
-                            <span>
-                                {{ $reg->persona_id }}
-                                @if ($reg->Hora)
-                                    · {{ substr($reg->Hora, 0, 5) }} · {{ $reg->Punt_de_control ?: 'Sense punt' }}
-                                @endif
-                            </span>
+                            <div class="llista_info">
+                                <h4>{{ trim(($reg->persona?->Nom ?? '') . ' ' . ($reg->persona?->Cognom ?? '')) ?: $reg->persona_id }}</h4>
+                                <span class="llista_subtext">
+                                    {{ $reg->persona_id }}
+                                    @if ($reg->Hora)
+                                        · {{ substr($reg->Hora, 0, 5) }} · {{ $reg->Punt_de_control ?: 'Sense punt' }}
+                                    @endif
+                                </span>
+                            </div>
                             @if ($reg->Validacio_correcta)
                                 <span class="badge">Correcta</span>
                             @elseif (! $reg->Hora)
@@ -195,6 +239,7 @@
         <script>
             document.addEventListener('DOMContentLoaded', () => {
                 const btnCamera = document.getElementById('btn-camera');
+                const btnCameraText = document.getElementById('btn-camera-text');
                 const readerEl = document.getElementById('qr-reader');
                 const cameraErrorEl = document.getElementById('camera-error');
                 const codiInput = document.getElementById('codi_qr');
@@ -214,7 +259,7 @@
                     }
                     active = false;
                     readerEl.hidden = true;
-                    btnCamera.textContent = 'Obrir càmera per llegir QR';
+                    (btnCameraText || btnCamera).textContent = 'Obrir càmera per llegir QR';
                 };
 
                 btnCamera.addEventListener('click', async () => {
@@ -240,7 +285,7 @@
                         readerEl.hidden = false;
                         scanner = new Html5Qrcode('qr-reader');
                         active = true;
-                        btnCamera.textContent = 'Tancar càmera';
+                        (btnCameraText || btnCamera).textContent = 'Tancar càmera';
 
                         await scanner.start(
                             { facingMode: 'environment' },

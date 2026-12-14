@@ -8,9 +8,7 @@
 </head>
 <body>
     <header>
-        <a href="{{ route('admin.menu') }}" class="boto_tornar">
-            <button type="button" class="boto_general boto_tornar">&#8592;</button>
-        </a>
+        <a href="{{ route('admin.menu') }}" class="boto_general boto_tornar" aria-label="Tornar">&#8592;</a>
         <h1 id="titol" class="Webtitle">EventPass</h1>
     </header>
     <main>
@@ -83,8 +81,10 @@
                         style="cursor: pointer;"
                         onclick="window.location='{{ route('admin.consultar_assistents', ['esdeveniment_id' => $esdevenimentSeleccionat?->id, 'tipus' => $tipus, 'persona_id' => $dni]) }}'"
                     >
-                        <h4>{{ $persona?->Nom }} {{ $persona?->Cognom }}</h4>
-                        <span>{{ $dni }} - {{ ucfirst($ultim->Tipus_Persona) }}</span>
+                        <div class="llista_info">
+                            <h4>{{ $persona?->Nom }} {{ $persona?->Cognom }}</h4>
+                            <span class="llista_subtext">{{ $dni }} · {{ ucfirst($ultim->Tipus_Persona) }} · {{ $ultim->Hora ? substr($ultim->Hora, 0, 5) : 'Sense hora' }}</span>
+                        </div>
                         @if ($ultim->Validacio_correcta)
                             <span class="badge">Correcta</span>
                         @elseif (! $ultim->Hora)
@@ -92,7 +92,6 @@
                         @else
                             <span class="error_badge">Incorrecta</span>
                         @endif
-                        <span>{{ $ultim->Hora ? substr($ultim->Hora, 0, 5) : '—' }}</span>
                     </li>
                 @empty
                     <li class="alert_msg">No hi ha assistents registrats per a aquest acte.</li>
@@ -123,8 +122,10 @@
                 <ul>
                     @foreach ($registresSel as $reg)
                         <li class="objecte_llista">
-                            <strong>{{ $reg->Hora ? substr($reg->Hora, 0, 5) : '—' }}</strong>
-                            <span>{{ $reg->Punt_de_control ?? 'Sense punt' }}</span>
+                            <div class="llista_info">
+                                <strong>{{ $reg->Hora ? substr($reg->Hora, 0, 5) : 'Sense hora' }}</strong>
+                                <span class="llista_subtext">{{ $reg->Punt_de_control ?? 'Sense punt' }}</span>
+                            </div>
                             @if ($reg->Validacio_correcta)
                                 <span class="badge">Correcta</span>
                             @elseif (! $reg->Hora)
@@ -163,7 +164,7 @@
                         <label class="label_text" for="punt_de_control">Punt de control (opcional)</label>
                         <input id="punt_de_control" type="text" name="punt_de_control" class="input_general input_text" placeholder="Ex: Inscripció" maxlength="64">
 
-                        <button type="submit" class="boto_general boto_continuar">+ Matricular alumne</button>
+                        <button type="submit" class="boto_general boto_continuar boto_ample">+ Matricular alumne</button>
                     </form>
                 @else
                     <p class="alert_msg">Tots els alumnes registrats ja estan matriculats en aquest acte.</p>

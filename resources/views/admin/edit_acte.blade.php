@@ -8,9 +8,7 @@
 </head>
 <body>
     <header>
-        <a href="{{ route('esdeveniment.index') }}" class="boto_tornar">
-            <button type="button" class="boto_general boto_tornar">&#8592;</button>
-        </a>
+        <a href="{{ route('esdeveniment.index') }}" class="boto_general boto_tornar" aria-label="Tornar">&#8592;</a>
         <h1 id="titol" class="Webtitle">EventPass</h1>
     </header>
     <main>
@@ -42,22 +40,38 @@
                 <input type="date" class="input_general" value="{{ old('data', $esdeveniment->Data) }}" name="data" required>
 
                 <label class="label_text">Hora d'inici</label>
-                <input type="time" class="input_general" value="{{ old('hora_inici', $esdeveniment->Hora_Inici) }}" name="hora_inici" required>
+                <input type="time" class="input_general" value="{{ old('hora_inici', $esdeveniment->Hora_Inici ? substr((string) $esdeveniment->Hora_Inici, 0, 5) : '') }}" name="hora_inici" required>
 
                 <label class="label_text">Hora de finalització</label>
-                <input type="time" class="input_general" value="{{ old('hora_finalitzacio', $esdeveniment->Hora_Finalitzacio) }}" name="hora_finalitzacio" required>
+                <input type="time" class="input_general" value="{{ old('hora_finalitzacio', $esdeveniment->Hora_Finalitzacio ? substr((string) $esdeveniment->Hora_Finalitzacio, 0, 5) : '') }}" name="hora_finalitzacio" required>
 
                 <label class="label_text">Puntuació de l'activitat</label>
                 <input type="number" class="input_general" value="{{ old('puntuacio', $esdeveniment->Puntuacio) }}" name="puntuacio" required>
 
-                <label class="label_text">Estat</label>
+                <label class="label_text" for="estat_switch">Estat</label>
+                @php($estatActiu = (bool) old('estat', $esdeveniment->Estat))
                 <div>
-                    <input type="checkbox" class="switch_general" {{ old('estat', $esdeveniment->Estat) ? 'checked' : '' }} name="estat" value="1">
-                    <span class="badge">Actiu</span>
+                    <input id="estat_switch" type="checkbox" class="switch_general" {{ $estatActiu ? 'checked' : '' }} name="estat" value="1">
+                    <span id="estat_badge" class="{{ $estatActiu ? 'badge' : 'null_badge' }}">{{ $estatActiu ? 'Actiu' : 'Inactiu' }}</span>
                 </div>
 
-                <button type="submit" class="boto_general boto_continuar">Desar els canvis</button>
+                <button type="submit" class="boto_general boto_continuar boto_ample">Desar els canvis</button>
             </form>
             </main>
+            <script>
+                document.addEventListener('DOMContentLoaded', () => {
+                    const switchInput = document.getElementById('estat_switch');
+                    const badge = document.getElementById('estat_badge');
+                    if (!switchInput || !badge) return;
+
+                    const actualitzarBadge = () => {
+                        const actiu = switchInput.checked;
+                        badge.textContent = actiu ? 'Actiu' : 'Inactiu';
+                        badge.className = actiu ? 'badge' : 'null_badge';
+                    };
+
+                    switchInput.addEventListener('change', actualitzarBadge);
+                });
+            </script>
             </body>
             </html>

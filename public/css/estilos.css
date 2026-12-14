@@ -71,7 +71,7 @@ body > header {
     width: 100%;
     max-width: 540px;
     margin: 0 auto 14px;
-    padding: 14px 0;
+    padding: 14px 44px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -164,8 +164,19 @@ button {
     border: 1px solid var(--border-input);
     border-radius: var(--radius-md);
     padding: 10px 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    line-height: 1.25;
     cursor: pointer;
     transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.boto_general svg,
+button svg {
+    flex-shrink: 0;
 }
 
 .boto_general:hover,
@@ -193,6 +204,7 @@ body > header button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    text-decoration: none;
     box-shadow: var(--shadow-card);
 }
 
@@ -493,7 +505,8 @@ main > div > article span {
     padding: 0;
 }
 
-.botons button {
+.botons button,
+.botons a.boto_menu {
     width: 100%;
     min-height: 96px;
     padding: 16px;
@@ -506,6 +519,7 @@ main > div > article span {
     align-items: flex-start;
     justify-content: space-between;
     text-align: left;
+    text-decoration: none;
     font-size: 0.95rem;
     font-weight: 600;
     color: var(--text-main);
@@ -575,7 +589,7 @@ main > section ol li,
 /* Cercle d'inicials o posició dins d'objecte_llista */
 .objecte_llista > span:first-child,
 #llista-alumnes li > span:first-child,
-main > section ol li > strong:first-child {
+.posicio_cercle {
     width: 38px;
     height: 38px;
     border-radius: 50%;
@@ -604,14 +618,101 @@ main > section ul li h4,
     color: var(--text-main);
 }
 
-.objecte_llista > span:last-child,
-#llista-alumnes li > span:last-child,
-main > section ol li > span:last-child {
+.objecte_llista > span:last-child:not(.badge):not(.error_badge):not(.null_badge),
+#llista-alumnes li > span:last-child:not(.badge):not(.error_badge):not(.null_badge),
+main > section ol li > span:last-child:not(.badge):not(.error_badge):not(.null_badge) {
     margin-left: auto;
     font-size: 0.88rem;
     font-weight: 700;
     color: var(--brand-green);
     white-space: nowrap;
+}
+
+.llista_info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex: 1;
+    min-width: 0;
+}
+
+.llista_info h4,
+.llista_info strong {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-main);
+    overflow-wrap: anywhere;
+}
+
+.llista_subtext {
+    font-size: 0.83rem;
+    font-weight: 400;
+    color: var(--text-secondary);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.llista_accions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.llista_accions form {
+    display: inline-flex;
+    margin: 0;
+}
+
+.boto_accio {
+    padding: 8px 12px;
+    font-size: 0.84rem;
+    border-radius: var(--radius-sm);
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.boto_icona {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border-radius: var(--radius-sm);
+    flex-shrink: 0;
+}
+
+.boto_compacte {
+    padding: 7px 12px;
+    font-size: 0.82rem;
+    border-radius: var(--radius-sm);
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.objecte_llista_targeta {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+}
+
+.targeta_capcalera {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.targeta_accions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.targeta_accions form {
+    display: inline-flex;
+    margin: 0;
 }
 
 /* ==========================================================================
@@ -1099,9 +1200,69 @@ body > p:last-of-type {
    RESPONSIVE
    ========================================================================== */
 
-@media (max-width: 380px) {
+@media (max-width: 520px) {
+    #llista-alumnes .boto_accio .boto_accio_text {
+        display: none;
+    }
+
+    #llista-alumnes .boto_accio {
+        width: 38px;
+        height: 38px;
+        padding: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .div_general > header,
+    .div_fitxa > header,
+    .div_llista > header,
+    main > section > header {
+        flex-wrap: wrap;
+    }
+
+    .fila_formulari {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .item_barra_capcalera {
+        flex-wrap: wrap;
+        gap: 4px 8px;
+    }
+
+    .boto_accio .boto_accio_text {
+        display: none;
+    }
+
+    .boto_accio {
+        width: 38px;
+        height: 38px;
+        padding: 0;
+    }
+
+    .escanejador_acte_accions .boto_escanejar {
+        width: 100%;
+    }
+}
+
+@media (max-width: 420px) {
     .botons,
     .cartes {
         grid-template-columns: 1fr;
+    }
+
+    .botons button,
+    .botons a.boto_menu {
+        min-height: 58px;
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 12px;
+    }
+
+    .div_fitxa p,
+    main > section.div_fitxa p {
+        flex-direction: column;
+        gap: 2px;
     }
 }

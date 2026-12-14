@@ -8,9 +8,7 @@
 </head>
 <body>
     <header>
-        <a href="{{ route('admin.menu') }}" class="boto_tornar">
-            <button type="button" class="boto_general boto_tornar">&#8592;</button>
-        </a>
+        <a href="{{ route('admin.menu') }}" class="boto_general boto_tornar" aria-label="Tornar">&#8592;</a>
         <h1 id="titol" class="Webtitle">EventPass</h1>
     </header>
     <main>
@@ -35,7 +33,7 @@
                 class="input_general input_text"
                 placeholder="Filtra per classe (ex: 2DAW, DAW...)"
             >
-            <button type="submit" class="boto_general boto_continuar">Filtrar</button>
+            <button type="submit" class="boto_general boto_continuar boto_ample">Filtrar</button>
         </form>
 
         @if ($millorClasse)
@@ -72,9 +70,12 @@
                         style="cursor: pointer;"
                         onclick="window.location='{{ route('admin.consultar_ranquing', ['buscar' => $buscar, 'classe' => $classe, 'seleccionat' => $alumne->id]) }}'"
                     >
-                        <strong>{{ $posicions[$alumne->id] }}. {{ $alumne->Nom }} {{ $alumne->Cognom }}</strong>
-                        <span>{{ $alumne->GrupClasse }} · {{ $alumne->DNI_NIE }}</span>
-                        <span>{{ $alumne->Puntuacio }} punts</span>
+                        <span class="posicio_cercle">{{ $posicions[$alumne->id] }}</span>
+                        <div class="llista_info">
+                            <strong>{{ $alumne->Nom }} {{ $alumne->Cognom }}</strong>
+                            <span class="llista_subtext">{{ $alumne->GrupClasse }} · {{ $alumne->DNI_NIE }}</span>
+                        </div>
+                        <span class="badge">{{ $alumne->Puntuacio }} {{ $alumne->Puntuacio === 1 ? 'punt' : 'punts' }}</span>
                     </li>
                 @empty
                     <li class="alert_msg">No s'han trobat alumnes.</li>

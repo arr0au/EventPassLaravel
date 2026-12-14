@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Alumne;
 use App\Models\Convidat;
 use App\Models\Esdeveniment;
 use App\Models\Matriculacio;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 class AlumneController extends Controller
 {
@@ -18,21 +18,21 @@ class AlumneController extends Controller
     public function index()
     {
         $alumnes = Alumne::get();
+
         return view(
-            "admin.gestionar_alumnes",
+            'admin.gestionar_alumnes',
             [
-                "alumnes" => $alumnes
+                'alumnes' => $alumnes,
             ]
         );
     }
-
 
     /**
      * Show the form for creating a new resource.
      */
     public function create()
     {
-        return view("admin.crear_alumnes");
+        return view('admin.crear_alumnes');
     }
 
     /**
@@ -47,22 +47,22 @@ class AlumneController extends Controller
             'Correu' => 'required|email|max:128',
             'Contrasenya' => 'required|string|max:128',
             'Invitacions_Disponibles' => 'nullable|integer|min:0|max:4',
-            'Puntuacio' => 'nullable|integer',
+            'Puntuacio' => 'nullable|integer|min:0',
+            'GrupClasse' => 'nullable|string|max:32',
         ]);
 
-        $alumne = new Alumne();
+        $alumne = new Alumne;
         $alumne->DNI_NIE = $request->DNI_NIE;
         $alumne->Nom = $request->Nom;
         $alumne->Cognom = $request->Cognom;
         $alumne->Correu = $request->Correu;
         $alumne->Contrasenya = Hash::make($request->Contrasenya);
-        $alumne->QR_Personal = (string) Str::uuid();
-        $alumne->Invitacions_Disponibles = $request->input('Invitacions_Disponibles', 4);
-        $alumne->Puntuacio = $request->input('Puntuacio', 0);
-        $alumne->GrupClasse = $request->input('GrupClasse', 'Sense grup');
+        $alumne->Invitacions_Disponibles = (int) ($request->input('Invitacions_Disponibles') ?? 4);
+        $alumne->Puntuacio = (int) ($request->input('Puntuacio') ?? 0);
+        $alumne->GrupClasse = filled($request->input('GrupClasse')) ? trim((string) $request->input('GrupClasse')) : 'Sense grup';
         $alumne->save();
 
-        return redirect()->route('alumne.index');
+        return redirect()->route('alumne.index')->with('success', 'Alumne creat correctament.');
     }
 
     /**
@@ -79,6 +79,7 @@ class AlumneController extends Controller
     public function edit(Request $request, string $id)
     {
         $alumne = Alumne::findOrFail($id);
+
         return view('admin.edit_alumne', compact('alumne'));
     }
 
@@ -105,16 +106,25 @@ class AlumneController extends Controller
             'Nom' => $request->Nom,
             'Cognom' => $request->Cognom,
             'Correu' => $request->Correu,
-            'Invitacions_Disponibles' => $request->input('Invitacions_Disponibles', $alumne->Invitacions_Disponibles),
-            'Puntuacio' => $request->input('Puntuacio', $alumne->Puntuacio),
-            'GrupClasse' => $request->filled('GrupClasse') ? $request->input('GrupClasse') : $alumne->GrupClasse,
+            'Invitacions_Disponibles' => (int) ($request->input('Invitacions_Disponibles') ?? $alumne->Invitacions_Disponibles),
+            'Puntuacio' => (int) ($request->input('Puntuacio') ?? $alumne->Puntuacio),
+            'GrupClasse' => $request->filled('GrupClasse') ? trim((string) $request->input('GrupClasse')) : $alumne->GrupClasse,
         ];
 
         if ($request->filled('Contrasenya')) {
             $dades['Contrasenya'] = Hash::make($request->Contrasenya);
         }
 
-        $alumne->update($dades);
+        DB::transaction(function () use ($alumne, $dades): void {
+            $dniAnterior = $alumne->DNI_NIE;
+            $alumne->update($dades);
+
+            if ($dniAnterior !== $alumne->DNI_NIE) {
+                Matriculacio::where('Tipus_Persona', 'alumne')
+                    ->where('persona_id', $dniAnterior)
+                    ->update(['persona_id' => $alumne->DNI_NIE]);
+            }
+        });
 
         return redirect()->route('alumne.index')->with('success', 'Alumne actualitzat correctament.');
     }
@@ -124,11 +134,14 @@ class AlumneController extends Controller
      */
     public function destroy(Alumne $alumne)
     {
-        $alumne->delete();
+        DB::transaction(function () use ($alumne): void {
+            $alumne->matriculacions()->delete();
+            $alumne->delete();
+        });
 
-        return redirect()->back()->with('success', 'Alumno eliminado correctamente');
+        return redirect()->back()->with('success', 'Alumne eliminat correctament.');
     }
-        
+
     public function estadistiques(Request $request)
     {
         // Validació de l'entrada
@@ -156,13 +169,13 @@ class AlumneController extends Controller
         // Registres de matriculació (tots o filtrats per acte)
         $registres = Matriculacio::query()
             ->when($esdevenimentId, fn ($query) => $query->where('esdeveniment_id', $esdevenimentId)) // Si s'ha seleccionat un acte, filtra per aquest acte, sinó tots
-            ->get(['id', 'persona_id', 'esdeveniment_id', 'Punt_de_control']); //Mostrar només els camps necessaris per optimitzar la consulta
+            ->get(['id', 'persona_id', 'esdeveniment_id', 'Punt_de_control']); // Mostrar només els camps necessaris per optimitzar la consulta
 
         $totalRegistres = $registres->count();
         $personesUniques = $registres->pluck('persona_id')->unique()->count();
 
         // Participacions per acte
-        $participacionsPerActe = Esdeveniment::with('matriculacions:id,esdeveniment_id,persona_id') //Carrega només els camps necessaris per optimitzar la consulta
+        $participacionsPerActe = Esdeveniment::with('matriculacions:id,esdeveniment_id,persona_id') // Carrega només els camps necessaris per optimitzar la consulta
             ->when($esdevenimentId, fn ($query) => $query->where('id', $esdevenimentId))
             ->orderBy('Data', 'desc')
             ->get()
@@ -179,6 +192,7 @@ class AlumneController extends Controller
             ->map(fn (Matriculacio $m) => $m->Punt_de_control ?: 'Sense punt de control')
             ->countBy()
             ->sortDesc();
+
         // Això converteix les variables en un array associatiu amb els noms de les variables com a claus que php pot utilitzar per passar-les a la vista
         return view('admin.consultar_estadistiques', compact(
             'esdeveniments',

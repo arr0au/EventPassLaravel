@@ -53,6 +53,17 @@ class EscanejadorController extends Controller
 
         $escanejador = Escanejador::findOrFail($request->session()->get('usuari_id'));
         $esdeveniment = Esdeveniment::findOrFail($validated['esdeveniment_id']);
+
+        if (! $esdeveniment->Estat) {
+            return redirect()
+                ->route('escanejador.inici')
+                ->with('resultat_qr', [
+                    'correcte' => false,
+                    'titol' => 'Incorrecte',
+                    'missatge' => "L'acte «{$esdeveniment->Nom}» no està actiu.",
+                ]);
+        }
+
         $codi = trim($validated['codi_qr']);
         $punt = filled($validated['punt_de_control'] ?? null)
             ? trim($validated['punt_de_control'])
@@ -117,6 +128,7 @@ class EscanejadorController extends Controller
                     : "{$alumne->Nom} {$alumne->Cognom} ({$alumne->DNI_NIE}) verificat a «{$esdeveniment->Nom}».",
             ]);
     }
+
     /**
      * Display a listing of the resource.
      */
