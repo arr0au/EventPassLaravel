@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ConvidatController;
 use App\Http\Controllers\EscanejadorController;
 use App\Http\Controllers\EsdevenimentController;
+use App\Http\Controllers\ExportController;
 use App\Http\Controllers\MatriculacioController;
 use App\Http\Controllers\PuntControlController;
 use App\Http\Controllers\QRController;
@@ -47,6 +48,9 @@ Route::middleware('rol:admin')->group(function () {
         Route::put('/configuracio/idioma', [AdministradorController::class, 'actualitzarIdioma'])->name('configuracio.idioma');
         Route::post('/configuracio/tancar_sessio', [AdministradorController::class, 'tancarSessio'])->name('configuracio.tancar_sessio');
         Route::get('/consultar_estadistiques', [AlumneController::class, 'estadistiques'])->name('consultar_estadistiques');
+        Route::get('/exportar/assistencia', [ExportController::class, 'assistencia'])->name('exportar.assistencia');
+        Route::get('/exportar/ranquing-alumnes', [ExportController::class, 'ranquingAlumnes'])->name('exportar.ranquing_alumnes');
+        Route::get('/exportar/ranquing-classes', [ExportController::class, 'ranquingClasses'])->name('exportar.ranquing_classes');
     });
 
     Route::resources([

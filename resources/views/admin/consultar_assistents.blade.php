@@ -63,6 +63,33 @@
             </article>
         </div>
 
+        <div class="targeta_accions">
+            @if ($esdevenimentSeleccionat)
+                <a
+                    href="{{ route('admin.exportar.assistencia', ['esdeveniment_id' => $esdevenimentSeleccionat->id]) }}"
+                    class="boto_general boto_descarregar boto_compacte"
+                >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="7 10 12 15 17 10" />
+                        <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                    <span>Exportar acte (CSV)</span>
+                </a>
+            @endif
+            <a
+                href="{{ route('admin.exportar.assistencia') }}"
+                class="boto_general boto_descarregar boto_compacte"
+            >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                <span>Exportar assistència per classes (CSV)</span>
+            </a>
+        </div>
+
         <section class="div_general div_llista">
             <header>
                 <h3 class="text_fitxa text_indicacio">Assistents</h3>

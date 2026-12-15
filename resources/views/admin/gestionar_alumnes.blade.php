@@ -67,6 +67,7 @@
     data-puntuacio="{{ $alumne->Puntuacio }}"
     data-grup="{{ $alumne->GrupClasse }}"
     data-invitacions="{{ $alumne->Invitacions_Disponibles }}"
+    data-acces-lliure="{{ $alumne->Acces_Lliure ? 'Sí' : 'No' }}"
     data-qr="{{ $alumne->QR_Personal }}">
     <div class="llista_info">
         <strong>{{ $alumne->Nom }} {{ $alumne->Cognom }}</strong>
@@ -122,6 +123,7 @@
             <p><strong class="clau_text">Classe:</strong> <span class="valor_text" id="fitxa-grup">—</span></p>
             <p><strong class="clau_text">Correu:</strong> <span class="valor_text" id="fitxa-correu">—</span></p>
             {{-- <p><strong class="clau_text">Invitacions disponibles:</strong> <span class="valor_text" id="fitxa-invitacions">—</span></p> --}}
+            <p><strong class="clau_text">Accés lliure:</strong> <span class="valor_text" id="fitxa-acces-lliure">—</span></p>
             <p><strong class="clau_text">Puntuació:</strong> <span class="valor_text" id="fitxa-puntuacio">—</span></p>
             <p><strong class="clau_text">QR personal:</strong> <span class="valor_text" id="fitxa-qr">—</span></p>
             <div id="fitxa-qr-contenidor" class="qr_contenidor" hidden>
@@ -142,6 +144,7 @@
             const fitxaGrup = document.getElementById('fitxa-grup');
             const fitxaCorreu = document.getElementById('fitxa-correu');
             const fitxaInvitacions = document.getElementById('fitxa-invitacions');
+            const fitxaAccesLliure = document.getElementById('fitxa-acces-lliure');
             const fitxaPuntuacio = document.getElementById('fitxa-puntuacio');
             const fitxaQr = document.getElementById('fitxa-qr');
             const fitxaQrContenidor = document.getElementById('fitxa-qr-contenidor');
@@ -165,6 +168,9 @@
                 fitxaCorreu.textContent = item.dataset.correu || '—';
                 if (fitxaInvitacions) {
                     fitxaInvitacions.textContent = `${invitacions} de 4`;
+                }
+                if (fitxaAccesLliure) {
+                    fitxaAccesLliure.textContent = item.dataset.accesLliure || 'No';
                 }
                 fitxaPuntuacio.textContent = `${puntuacio} punts`;
                 fitxaQr.textContent = item.dataset.qr || '—';

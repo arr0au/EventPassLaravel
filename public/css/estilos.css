@@ -790,7 +790,8 @@ progress::-moz-progress-bar {
 
 /* Alertes */
 .alert_msg,
-.error_alert {
+.error_alert,
+.acces_lliure_alert {
     padding: 12px 14px;
     border-radius: var(--radius-md);
     font-size: 0.86rem;
@@ -810,6 +811,26 @@ progress::-moz-progress-bar {
     border: 1px solid var(--brand-red-border);
 }
 
+.acces_lliure_alert {
+    background-color: #eff6ff;
+    color: #1e40af;
+    border: 2px solid #93c5fd;
+}
+
+.acces_lliure_badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    background-color: #dbeafe;
+    color: #1d4ed8;
+}
+
 /* Navegació petita / Pestanyes de filtre (nav_petit) */
 .nav_petit,
 main > nav {
@@ -821,7 +842,9 @@ main > nav {
 }
 
 .nav_petit button,
-main > nav button {
+.nav_petit a,
+main > nav button,
+main > nav a {
     flex: 1;
     border: none;
     background-color: transparent;
@@ -831,11 +854,15 @@ main > nav button {
     font-size: 0.85rem;
     font-weight: 600;
     box-shadow: none;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
 }
 
 .nav_petit button.active,
-.nav_petit button:first-child,
-main > nav button:first-child {
+.nav_petit a.active {
     background-color: var(--bg-surface);
     color: var(--brand-green);
     box-shadow: var(--shadow-card);

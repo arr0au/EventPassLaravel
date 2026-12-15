@@ -19,5 +19,11 @@ class DatabaseSeeder extends Seeder
             EscanejadorSeeder::class,
             EsdevenimentSeeder::class,
         ]);
+
+        if (class_exists(JornadaEventPassSeeder::class)) {
+            $this->call([
+                JornadaEventPassSeeder::class,
+            ]);
+        }
     }
 }

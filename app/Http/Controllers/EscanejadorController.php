@@ -8,6 +8,7 @@ use App\Models\Esdeveniment;
 use App\Models\Matriculacio;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class EscanejadorController extends Controller
 {
@@ -89,6 +90,49 @@ class EscanejadorController extends Controller
             ->where('esdeveniment_id', $esdeveniment->id)
             ->first();
 
+        $ara = now();
+
+        if ($alumne->Acces_Lliure) {
+            $jaValidat = $matriculacio?->Validacio_correcta ?? false;
+
+            if (! $jaValidat) {
+                DB::transaction(function () use ($matriculacio, $alumne, $esdeveniment, $escanejador, $punt, $ara): void {
+                    $dades = [
+                        'escanejador_id' => $escanejador->id,
+                        'Punt_de_control' => $punt,
+                        'Data' => $ara->toDateString(),
+                        'Hora' => $ara->format('H:i:s'),
+                        'Validacio_correcta' => true,
+                    ];
+
+                    if (! $matriculacio) {
+                        Matriculacio::create([
+                            ...$dades,
+                            'persona_id' => $alumne->DNI_NIE,
+                            'Tipus_Persona' => 'alumne',
+                            'esdeveniment_id' => $esdeveniment->id,
+                        ]);
+                    } else {
+                        $matriculacio->update($dades);
+                    }
+
+                    $alumne->increment('Puntuacio', 1);
+                });
+            }
+
+            return redirect()
+                ->route('escanejador.inici', ['esdeveniment_id' => $esdeveniment->id])
+                ->withInput($request->only(['punt_de_control']))
+                ->with('resultat_qr', [
+                    'correcte' => true,
+                    'tipus' => 'acces_lliure',
+                    'titol' => 'Accés lliure',
+                    'missatge' => $jaValidat
+                        ? "{$alumne->Nom} {$alumne->Cognom} ({$alumne->DNI_NIE}) ja havia accedit (Accés lliure) a «{$esdeveniment->Nom}»."
+                        : "{$alumne->Nom} {$alumne->Cognom} ({$alumne->DNI_NIE}) té accés lliure a «{$esdeveniment->Nom}» (+1 punt).",
+                ]);
+        }
+
         if (! $matriculacio) {
             return redirect()
                 ->route('escanejador.inici', ['esdeveniment_id' => $esdeveniment->id])
@@ -100,21 +144,20 @@ class EscanejadorController extends Controller
                 ]);
         }
 
-        $ara = now();
         $jaValidat = $matriculacio->Validacio_correcta;
 
         if (! $jaValidat) {
-            $matriculacio->update([
-                'escanejador_id' => $escanejador->id,
-                'Punt_de_control' => $punt,
-                'Data' => $ara->toDateString(),
-                'Hora' => $ara->format('H:i:s'),
-                'Validacio_correcta' => true,
-            ]);
+            DB::transaction(function () use ($matriculacio, $alumne, $escanejador, $punt, $ara): void {
+                $matriculacio->update([
+                    'escanejador_id' => $escanejador->id,
+                    'Punt_de_control' => $punt,
+                    'Data' => $ara->toDateString(),
+                    'Hora' => $ara->format('H:i:s'),
+                    'Validacio_correcta' => true,
+                ]);
 
-            if ($esdeveniment->Puntuacio > 0) {
-                $alumne->increment('Puntuacio', $esdeveniment->Puntuacio);
-            }
+                $alumne->increment('Puntuacio', 1);
+            });
         }
 
         return redirect()
@@ -125,7 +168,7 @@ class EscanejadorController extends Controller
                 'titol' => 'Correcte',
                 'missatge' => $jaValidat
                     ? "{$alumne->Nom} {$alumne->Cognom} ({$alumne->DNI_NIE}) ja estava verificat a «{$esdeveniment->Nom}»."
-                    : "{$alumne->Nom} {$alumne->Cognom} ({$alumne->DNI_NIE}) verificat a «{$esdeveniment->Nom}».",
+                    : "{$alumne->Nom} {$alumne->Cognom} ({$alumne->DNI_NIE}) verificat a «{$esdeveniment->Nom}» (+1 punt).",
             ]);
     }
 

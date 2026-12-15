@@ -3,8 +3,10 @@
 namespace Tests\Feature;
 
 use App\Models\Administrador;
+use App\Models\Alumne;
 use App\Models\Escanejador;
 use App\Models\Esdeveniment;
+use App\Models\Matriculacio;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -18,9 +20,12 @@ class SeederTest extends TestCase
         $this->seed(DatabaseSeeder::class);
         $this->seed(DatabaseSeeder::class);
 
-        $this->assertSame(1, Administrador::where('Usuari', 'admin')->count());
+        $this->assertSame(1, Administrador::where('Usuari', 'RROWRIS')->count());
         $this->assertSame(1, Escanejador::where('Nom', 'escanejador')->count());
+        $this->assertSame(28, Escanejador::count());
+        $this->assertSame(314, Alumne::count());
         $this->assertSame(19, Esdeveniment::count());
+        $this->assertSame(165, Matriculacio::count());
     }
 
     public function test_seeded_admin_can_authenticate(): void
@@ -28,8 +33,8 @@ class SeederTest extends TestCase
         $this->seed(DatabaseSeeder::class);
 
         $response = $this->post(route('login.post'), [
-            'identificador' => 'admin',
-            'password' => '1234',
+            'identificador' => 'RROWRIS',
+            'password' => '38891527Elephante',
         ]);
 
         $response->assertRedirect(route('admin.menu'));

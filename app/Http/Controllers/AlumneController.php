@@ -60,6 +60,7 @@ class AlumneController extends Controller
         $alumne->Invitacions_Disponibles = (int) ($request->input('Invitacions_Disponibles') ?? 4);
         $alumne->Puntuacio = (int) ($request->input('Puntuacio') ?? 0);
         $alumne->GrupClasse = filled($request->input('GrupClasse')) ? trim((string) $request->input('GrupClasse')) : 'Sense grup';
+        $alumne->Acces_Lliure = $request->boolean('Acces_Lliure');
         $alumne->save();
 
         return redirect()->route('alumne.index')->with('success', 'Alumne creat correctament.');
@@ -109,6 +110,7 @@ class AlumneController extends Controller
             'Invitacions_Disponibles' => (int) ($request->input('Invitacions_Disponibles') ?? $alumne->Invitacions_Disponibles),
             'Puntuacio' => (int) ($request->input('Puntuacio') ?? $alumne->Puntuacio),
             'GrupClasse' => $request->filled('GrupClasse') ? trim((string) $request->input('GrupClasse')) : $alumne->GrupClasse,
+            'Acces_Lliure' => $request->boolean('Acces_Lliure'),
         ];
 
         if ($request->filled('Contrasenya')) {
@@ -216,8 +218,10 @@ class AlumneController extends Controller
     {
         $buscar = trim((string) $request->input('buscar'));
         $classe = trim((string) $request->input('classe'));
+        $vista = $request->input('vista') === 'classes' ? 'classes' : 'alumnes';
 
         $totsAlumnes = Alumne::orderBy('Puntuacio', 'desc')
+            ->orderBy('Cognom')
             ->orderBy('Nom')
             ->get()
             ->values();
@@ -231,7 +235,42 @@ class AlumneController extends Controller
         $millorClasse = Alumne::selectRaw('GrupClasse, SUM(Puntuacio) as total_punts')
             ->groupBy('GrupClasse')
             ->orderByDesc('total_punts')
+            ->orderBy('GrupClasse')
             ->first();
+
+        $classesRanquing = Alumne::query()
+            ->selectRaw('GrupClasse, COUNT(*) as total_alumnes, SUM(Puntuacio) as total_punts')
+            ->when($classe !== '', fn ($q) => $q->where('GrupClasse', 'like', "%{$classe}%"))
+            ->groupBy('GrupClasse')
+            ->orderByDesc('total_punts')
+            ->orderBy('GrupClasse')
+            ->get()
+            ->values()
+            ->map(function (Alumne $fila, int $index): array {
+                $totalAlumnes = (int) $fila->total_alumnes;
+                $totalPunts = (int) $fila->total_punts;
+
+                return [
+                    'posicio' => $index + 1,
+                    'grup' => $fila->GrupClasse,
+                    'total_alumnes' => $totalAlumnes,
+                    'total_punts' => $totalPunts,
+                    'mitjana_punts' => $totalAlumnes > 0 ? round($totalPunts / $totalAlumnes, 2) : 0,
+                ];
+            });
+
+        $classeSeleccionadaParam = trim((string) $request->input('classe_seleccionada'));
+        $classeSeleccionada = $classeSeleccionadaParam !== ''
+            ? $classesRanquing->firstWhere('grup', $classeSeleccionadaParam)
+            : $classesRanquing->first();
+
+        $alumnesClasse = $classeSeleccionada
+            ? Alumne::where('GrupClasse', $classeSeleccionada['grup'])
+                ->orderByDesc('Puntuacio')
+                ->orderBy('Cognom')
+                ->orderBy('Nom')
+                ->get()
+            : collect();
 
         $alumnes = Alumne::query()
             ->when($buscar !== '', function ($query) use ($buscar) {
@@ -243,6 +282,7 @@ class AlumneController extends Controller
             })
             ->when($classe !== '', fn ($q) => $q->where('GrupClasse', 'like', "%{$classe}%"))
             ->orderBy('Puntuacio', 'desc')
+            ->orderBy('Cognom')
             ->orderBy('Nom')
             ->get();
 
@@ -260,7 +300,11 @@ class AlumneController extends Controller
             'posicions',
             'posicioSeleccionat',
             'buscar',
-            'classe'
+            'classe',
+            'vista',
+            'classesRanquing',
+            'classeSeleccionada',
+            'alumnesClasse'
         ));
     }
 

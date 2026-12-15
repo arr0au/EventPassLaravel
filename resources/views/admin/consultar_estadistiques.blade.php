@@ -147,6 +147,39 @@
 
             <p class="desc_apartat nota_estadistica_mt12">{{ $totalRegistres }} registres en total.</p>
         </section>
+
+        <section class="div_general">
+            <header>
+                <h3 class="text_fitxa">Exportar dades (CSV)</h3>
+            </header>
+            <p class="desc_apartat">Descarrega el detall d'assistències (agrupat per classe i marcant no presentats) o els rànquings ordenats.</p>
+            <div class="div_formulari">
+                <a href="{{ route('admin.exportar.assistencia', $esdevenimentId ? ['esdeveniment_id' => $esdevenimentId] : []) }}" class="boto_general boto_descarregar boto_ample">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="7 10 12 15 17 10" />
+                        <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                    <span>Exportar assistència individual per classes</span>
+                </a>
+                <a href="{{ route('admin.exportar.ranquing_alumnes') }}" class="boto_general boto_descarregar boto_ample">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="7 10 12 15 17 10" />
+                        <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                    <span>Exportar rànquing d'alumnes (major a menor)</span>
+                </a>
+                <a href="{{ route('admin.exportar.ranquing_classes') }}" class="boto_general boto_descarregar boto_ample">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="7 10 12 15 17 10" />
+                        <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                    <span>Exportar rànquing per classes</span>
+                </a>
+            </div>
+        </section>
     </main>
 
     <p class="frase_estrella">Menys esperes. Més moments.</p>

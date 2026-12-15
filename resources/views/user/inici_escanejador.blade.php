@@ -32,13 +32,14 @@
         @if (! $esdevenimentSeleccionat)
             @if (session('resultat_qr'))
                 @php($res = session('resultat_qr'))
+                @php($esAccesLliure = ($res['tipus'] ?? null) === 'acces_lliure')
                 <div
-                    class="{{ $res['correcte'] ? 'alert_msg' : 'error_alert' }}"
+                    class="{{ $esAccesLliure ? 'acces_lliure_alert' : ($res['correcte'] ? 'alert_msg' : 'error_alert') }}"
                     role="status"
-                    style="border-width: 2px; border-color: {{ $res['correcte'] ? '#236b4e' : '#a93b33' }};"
+                    style="border-width: 2px; border-color: {{ $esAccesLliure ? '#3b82f6' : ($res['correcte'] ? '#236b4e' : '#a93b33') }};"
                 >
                     <p style="margin: 0 0 6px;">
-                        <span class="{{ $res['correcte'] ? 'badge' : 'error_badge' }}" style="font-size: 0.95rem;">
+                        <span class="{{ $esAccesLliure ? 'acces_lliure_badge' : ($res['correcte'] ? 'badge' : 'error_badge') }}" style="font-size: 0.95rem;">
                             {{ $res['titol'] }}
                         </span>
                     </p>
@@ -128,13 +129,14 @@
 
             @if (session('resultat_qr'))
                 @php($res = session('resultat_qr'))
+                @php($esAccesLliure = ($res['tipus'] ?? null) === 'acces_lliure')
                 <div
-                    class="{{ $res['correcte'] ? 'alert_msg' : 'error_alert' }}"
+                    class="{{ $esAccesLliure ? 'acces_lliure_alert' : ($res['correcte'] ? 'alert_msg' : 'error_alert') }}"
                     role="status"
-                    style="border-width: 2px; border-color: {{ $res['correcte'] ? '#236b4e' : '#a93b33' }};"
+                    style="border-width: 2px; border-color: {{ $esAccesLliure ? '#3b82f6' : ($res['correcte'] ? '#236b4e' : '#a93b33') }};"
                 >
                     <p style="margin: 0 0 6px;">
-                        <span class="{{ $res['correcte'] ? 'badge' : 'error_badge' }}" style="font-size: 0.95rem;">
+                        <span class="{{ $esAccesLliure ? 'acces_lliure_badge' : ($res['correcte'] ? 'badge' : 'error_badge') }}" style="font-size: 0.95rem;">
                             {{ $res['titol'] }}
                         </span>
                     </p>
