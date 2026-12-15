@@ -31,8 +31,10 @@
 
         @if (! $esdevenimentSeleccionat)
             @if (session('resultat_qr'))
-                @php($res = session('resultat_qr'))
-                @php($esAccesLliure = ($res['tipus'] ?? null) === 'acces_lliure')
+                @php
+                    $res = session('resultat_qr');
+                    $esAccesLliure = ($res['tipus'] ?? null) === 'acces_lliure';
+                @endphp
                 <div
                     class="{{ $esAccesLliure ? 'acces_lliure_alert' : ($res['correcte'] ? 'alert_msg' : 'error_alert') }}"
                     role="status"
@@ -128,8 +130,10 @@
             </section>
 
             @if (session('resultat_qr'))
-                @php($res = session('resultat_qr'))
-                @php($esAccesLliure = ($res['tipus'] ?? null) === 'acces_lliure')
+                @php
+                    $res = session('resultat_qr');
+                    $esAccesLliure = ($res['tipus'] ?? null) === 'acces_lliure';
+                @endphp
                 <div
                     class="{{ $esAccesLliure ? 'acces_lliure_alert' : ($res['correcte'] ? 'alert_msg' : 'error_alert') }}"
                     role="status"
