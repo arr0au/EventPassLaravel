@@ -14,46 +14,6 @@ class EsdevenimentSeeder extends Seeder
     {
         $esdeveniments = [
             [
-                'Nom' => 'LAL-D',
-                'Descripcio' => 'Estant de LAL-D',
-                'Ubicacio' => 'Pati',
-                'Data' => '2026-12-18',
-                'Hora_Inici' => '15:00:00',
-                'Hora_Finalitzacio' => '17:00:00',
-                'Puntuacio' => 1,
-                'Estat' => true,
-            ],
-            [
-                'Nom' => 'Aprodega',
-                'Descripcio' => "Estant d' aprodega",
-                'Ubicacio' => 'Pati',
-                'Data' => '2026-12-18',
-                'Hora_Inici' => '15:00:00',
-                'Hora_Finalitzacio' => '17:00:00',
-                'Puntuacio' => 1,
-                'Estat' => true,
-            ],
-            [
-                'Nom' => 'Bingo Musical',
-                'Descripcio' => 'Bingo Musical',
-                'Ubicacio' => 'Aula de Tecnologia',
-                'Data' => '2026-12-18',
-                'Hora_Inici' => '15:00:00',
-                'Hora_Finalitzacio' => '17:00:00',
-                'Puntuacio' => 1,
-                'Estat' => true,
-            ],
-            [
-                'Nom' => 'Party LAN',
-                'Descripcio' => 'Party LAN',
-                'Ubicacio' => 'Gimnàs',
-                'Data' => '2026-12-18',
-                'Hora_Inici' => '15:00:00',
-                'Hora_Finalitzacio' => '17:00:00',
-                'Puntuacio' => 1,
-                'Estat' => true,
-            ],
-            [
                 'Nom' => 'Escape room',
                 'Descripcio' => 'Escape room',
                 'Ubicacio' => 'A16',
@@ -74,16 +34,6 @@ class EsdevenimentSeeder extends Seeder
                 'Estat' => true,
             ],
             [
-                'Nom' => 'Kahoot Solidari',
-                'Descripcio' => 'Kahoot Solidari',
-                'Ubicacio' => 'A20',
-                'Data' => '2026-12-18',
-                'Hora_Inici' => '15:00:00',
-                'Hora_Finalitzacio' => '17:00:00',
-                'Puntuacio' => 1,
-                'Estat' => true,
-            ],
-            [
                 'Nom' => 'Battle Building',
                 'Descripcio' => 'Battle Building',
                 'Ubicacio' => 'Gimnàs',
@@ -94,12 +44,72 @@ class EsdevenimentSeeder extends Seeder
                 'Estat' => true,
             ],
             [
-                'Nom' => "L'Entorn",
-                'Descripcio' => 'Xerrada del Entorn',
-                'Ubicacio' => 'Pati',
+                'Nom' => 'Encants del Thos',
+                'Descripcio' => 'Encants del Thos',
+                'Ubicacio' => 'Encants del Thos',
+                'Data' => '2026-12-18',
+                'Hora_Inici' => '15:00:00',
+                'Hora_Finalitzacio' => '18:00:00',
+                'Puntuacio' => 1,
+                'Estat' => true,
+            ],
+            [
+                'Nom' => 'Punt info',
+                'Descripcio' => 'Punt info',
+                'Ubicacio' => 'Punt info',
+                'Data' => '2026-12-18',
+                'Hora_Inici' => '15:00:00',
+                'Hora_Finalitzacio' => '18:00:00',
+                'Puntuacio' => 1,
+                'Estat' => true,
+            ],
+            [
+                'Nom' => 'Ronda vigilància',
+                'Descripcio' => 'Ronda vigilància',
+                'Ubicacio' => 'Ronda vigilància',
+                'Data' => '2026-12-18',
+                'Hora_Inici' => '15:00:00',
+                'Hora_Finalitzacio' => '18:00:00',
+                'Puntuacio' => 1,
+                'Estat' => true,
+            ],
+            [
+                'Nom' => 'Activitats',
+                'Descripcio' => 'Activitats',
+                'Ubicacio' => 'Activitats',
+                'Data' => '2026-12-18',
+                'Hora_Inici' => '15:00:00',
+                'Hora_Finalitzacio' => '18:00:00',
+                'Puntuacio' => 1,
+                'Estat' => true,
+            ],
+            [
+                'Nom' => 'Rocafonda en 100 històries',
+                'Descripcio' => 'Rocafonda en 100 històries',
+                'Ubicacio' => 'Hall Edifici B',
                 'Data' => '2026-12-18',
                 'Hora_Inici' => '15:00:00',
                 'Hora_Finalitzacio' => '17:00:00',
+                'Puntuacio' => 1,
+                'Estat' => true,
+            ],
+            [
+                'Nom' => 'Estudi Podcast',
+                'Descripcio' => 'Estudi Podcast',
+                'Ubicacio' => 'Estudi Podcast',
+                'Data' => '2026-12-18',
+                'Hora_Inici' => '15:00:00',
+                'Hora_Finalitzacio' => '18:00:00',
+                'Puntuacio' => 1,
+                'Estat' => true,
+            ],
+            [
+                'Nom' => 'Punt control relleu',
+                'Descripcio' => 'Punt control relleu',
+                'Ubicacio' => 'Punt control relleu',
+                'Data' => '2026-12-18',
+                'Hora_Inici' => '16:00:00',
+                'Hora_Finalitzacio' => '18:00:00',
                 'Puntuacio' => 1,
                 'Estat' => true,
             ],
@@ -204,6 +214,30 @@ class EsdevenimentSeeder extends Seeder
                 'Estat' => true,
             ],
         ];
+
+        $defPerAula = [
+            'A17' => ['1', '2', '3-4'],
+            'A18' => ['1', '2', '3', '4'],
+            "Aula d'Idiomes" => ['1', '2', '3', '4'],
+            'A21' => ['1', '2', '3', '4'],
+            'Biblioteca' => ['1', '2', '3'],
+        ];
+
+        foreach ($defPerAula as $ubicacio => $numeros) {
+            foreach ($numeros as $numero) {
+                $nom = "DEF {$numero} ({$ubicacio})";
+                $esdeveniments[] = [
+                    'Nom' => $nom,
+                    'Descripcio' => $nom,
+                    'Ubicacio' => $ubicacio,
+                    'Data' => '2026-12-18',
+                    'Hora_Inici' => '15:00:00',
+                    'Hora_Finalitzacio' => '18:00:00',
+                    'Puntuacio' => 1,
+                    'Estat' => true,
+                ];
+            }
+        }
 
         foreach ($esdeveniments as $esdeveniment) {
             Esdeveniment::updateOrCreate(

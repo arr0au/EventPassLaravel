@@ -185,13 +185,13 @@
                     <div id="qr-reader" style="width: 100%;" hidden></div>
                     <p id="camera-error" class="error_alert" hidden></p>
 
-                    <label class="label_text" for="codi_qr">Codi QR o DNI/NIE</label>
+                    <label class="label_text" for="codi_qr">Codi QR</label>
                     <input
                         id="codi_qr"
                         type="text"
                         name="codi_qr"
                         class="input_general input_text"
-                        placeholder="Escaneja el QR o escriu el DNI/NIE"
+                        placeholder="Escaneja o introdueix el codi QR"
                         autocomplete="off"
                         autofocus
                         required
@@ -208,23 +208,50 @@
                 </header>
                 <ul>
                     @forelse ($registresActe as $reg)
-                        <li class="objecte_llista">
+                        @php
+                            $nomComplet = trim(($reg->persona?->Nom ?? '') . ' ' . ($reg->persona?->Cognom ?? '')) ?: 'Alumne';
+                            $grupClasse = $reg->persona?->GrupClasse ?: 'Sense grup';
+                            $esAccesLliureAlumne = (bool) ($reg->persona?->Acces_Lliure ?? false);
+                            $horaValidacio = $reg->Hora ? substr($reg->Hora, 0, 5) : '';
+                            $puntControl = $reg->Hora ? ($reg->Punt_de_control ?: 'Sense punt') : '';
+
+                            if ($reg->Validacio_correcta) {
+                                $estatBadge = 'Correcta';
+                                $estatText = 'Validat';
+                                $estatClasse = 'badge';
+                            } elseif (! $reg->Hora) {
+                                $estatBadge = 'Matriculat';
+                                $estatText = 'Pendent de validació';
+                                $estatClasse = 'null_badge';
+                            } else {
+                                $estatBadge = 'Incorrecta';
+                                $estatText = 'Validació incorrecta';
+                                $estatClasse = 'error_badge';
+                            }
+                        @endphp
+                        <li
+                            class="objecte_llista alumne_item"
+                            role="button"
+                            tabindex="0"
+                            data-nom="{{ $nomComplet }}"
+                            data-classe="{{ $grupClasse }}"
+                            data-estat="{{ $estatText }}"
+                            data-estat-badge="{{ $estatBadge }}"
+                            data-estat-classe="{{ $estatClasse }}"
+                            data-hora="{{ $horaValidacio }}"
+                            data-punt="{{ $puntControl }}"
+                            data-acces-lliure="{{ $esAccesLliureAlumne ? '1' : '0' }}"
+                        >
                             <div class="llista_info">
-                                <h4>{{ trim(($reg->persona?->Nom ?? '') . ' ' . ($reg->persona?->Cognom ?? '')) ?: $reg->persona_id }}</h4>
+                                <h4>{{ $nomComplet }}</h4>
                                 <span class="llista_subtext">
-                                    {{ $reg->persona_id }}
-                                    @if ($reg->Hora)
-                                        · {{ substr($reg->Hora, 0, 5) }} · {{ $reg->Punt_de_control ?: 'Sense punt' }}
+                                    {{ $grupClasse }}
+                                    @if ($horaValidacio)
+                                        · {{ $horaValidacio }} · {{ $puntControl }}
                                     @endif
                                 </span>
                             </div>
-                            @if ($reg->Validacio_correcta)
-                                <span class="badge">Correcta</span>
-                            @elseif (! $reg->Hora)
-                                <span class="null_badge">Matriculat</span>
-                            @else
-                                <span class="error_badge">Incorrecta</span>
-                            @endif
+                            <span class="{{ $estatClasse }}">{{ $estatBadge }}</span>
                         </li>
                     @empty
                         <li class="alert_msg">No hi ha alumnes matriculats en aquest acte.</li>
@@ -239,6 +266,56 @@
         </form>
     </main>
 
+    @if ($esdevenimentSeleccionat)
+        <div
+            id="modal-alumne"
+            class="modal_fons"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modal-alumne-titol"
+            hidden
+        >
+            <div class="modal_targeta">
+                <div class="modal_capcalera">
+                    <h3 id="modal-alumne-titol" class="text_fitxa">Informació de l'alumne</h3>
+                    <button type="button" id="modal-alumne-tancar" class="boto_general boto_icona" aria-label="Tancar">&times;</button>
+                </div>
+                <div class="modal_cos">
+                    <p>
+                        <strong class="clau_text">Nom</strong>
+                        <span id="modal-alumne-nom" class="valor_text"></span>
+                    </p>
+                    <p>
+                        <strong class="clau_text">Classe</strong>
+                        <span id="modal-alumne-classe" class="valor_text"></span>
+                    </p>
+                    <p>
+                        <strong class="clau_text">Estat</strong>
+                        <span class="valor_text modal_estat_grup">
+                            <span id="modal-alumne-estat-badge" class="badge"></span>
+                            <span id="modal-alumne-estat-text"></span>
+                        </span>
+                    </p>
+                    <p id="modal-alumne-acces-fila" hidden>
+                        <strong class="clau_text">Accés</strong>
+                        <span class="valor_text">
+                            <span class="acces_lliure_badge">Accés lliure</span>
+                        </span>
+                    </p>
+                    <p id="modal-alumne-hora-fila" hidden>
+                        <strong class="clau_text">Hora</strong>
+                        <span id="modal-alumne-hora" class="valor_text"></span>
+                    </p>
+                    <p id="modal-alumne-punt-fila" hidden>
+                        <strong class="clau_text">Punt control</strong>
+                        <span id="modal-alumne-punt" class="valor_text"></span>
+                    </p>
+                </div>
+                <button type="button" id="modal-alumne-tancar-peu" class="boto_general boto_ample">Tancar</button>
+            </div>
+        </div>
+    @endif
+
     <p class="frase_estrella">Menys esperes. Més moments.</p>
 
     @if ($esdevenimentSeleccionat)
@@ -251,64 +328,152 @@
                 const codiInput = document.getElementById('codi_qr');
                 const qrForm = document.getElementById('qr-form');
 
-                if (!btnCamera || !readerEl || !codiInput || !qrForm) return;
+                if (btnCamera && readerEl && codiInput && qrForm) {
+                    let scanner = null;
+                    let active = false;
 
-                let scanner = null;
-                let active = false;
+                    const stopCamera = async () => {
+                        if (scanner && active) {
+                            try {
+                                await scanner.stop();
+                                await scanner.clear();
+                            } catch (_) {}
+                        }
+                        active = false;
+                        readerEl.hidden = true;
+                        (btnCameraText || btnCamera).textContent = 'Obrir càmera per llegir QR';
+                    };
 
-                const stopCamera = async () => {
-                    if (scanner && active) {
+                    btnCamera.addEventListener('click', async () => {
+                        if (cameraErrorEl) {
+                            cameraErrorEl.hidden = true;
+                            cameraErrorEl.textContent = '';
+                        }
+
+                        if (active) {
+                            await stopCamera();
+                            return;
+                        }
+
+                        if (typeof Html5Qrcode === 'undefined') {
+                            if (cameraErrorEl) {
+                                cameraErrorEl.textContent = 'No s\'ha pogut carregar el lector de càmera. Pots escriure o escanejar el codi manualment.';
+                                cameraErrorEl.hidden = false;
+                            }
+                            return;
+                        }
+
                         try {
-                            await scanner.stop();
-                            await scanner.clear();
-                        } catch (_) {}
+                            readerEl.hidden = false;
+                            scanner = new Html5Qrcode('qr-reader');
+                            active = true;
+                            (btnCameraText || btnCamera).textContent = 'Tancar càmera';
+
+                            await scanner.start(
+                                { facingMode: 'environment' },
+                                { fps: 10, qrbox: { width: 220, height: 220 } },
+                                async (decodedText) => {
+                                    codiInput.value = decodedText.trim();
+                                    await stopCamera();
+                                    qrForm.submit();
+                                },
+                                () => {}
+                            );
+                        } catch (err) {
+                            await stopCamera();
+                            if (cameraErrorEl) {
+                                cameraErrorEl.textContent = 'No s\'ha pogut accedir a la càmera. Pots introduir el codi manualment.';
+                                cameraErrorEl.hidden = false;
+                            }
+                        }
+                    });
+                }
+
+                const modalAlumne = document.getElementById('modal-alumne');
+                const btnTancarModal = document.getElementById('modal-alumne-tancar');
+                const btnTancarModalPeu = document.getElementById('modal-alumne-tancar-peu');
+                const modalNom = document.getElementById('modal-alumne-nom');
+                const modalClasse = document.getElementById('modal-alumne-classe');
+                const modalEstatBadge = document.getElementById('modal-alumne-estat-badge');
+                const modalEstatText = document.getElementById('modal-alumne-estat-text');
+                const modalAccesFila = document.getElementById('modal-alumne-acces-fila');
+                const modalHoraFila = document.getElementById('modal-alumne-hora-fila');
+                const modalHora = document.getElementById('modal-alumne-hora');
+                const modalPuntFila = document.getElementById('modal-alumne-punt-fila');
+                const modalPunt = document.getElementById('modal-alumne-punt');
+                let darrerElementObert = null;
+
+                const tancarModalAlumne = () => {
+                    if (!modalAlumne) return;
+                    modalAlumne.hidden = true;
+                    if (darrerElementObert) {
+                        darrerElementObert.focus();
+                        darrerElementObert = null;
                     }
-                    active = false;
-                    readerEl.hidden = true;
-                    (btnCameraText || btnCamera).textContent = 'Obrir càmera per llegir QR';
                 };
 
-                btnCamera.addEventListener('click', async () => {
-                    if (cameraErrorEl) {
-                        cameraErrorEl.hidden = true;
-                        cameraErrorEl.textContent = '';
+                const obrirModalAlumne = (item) => {
+                    if (!modalAlumne) return;
+                    darrerElementObert = item;
+                    modalNom.textContent = item.dataset.nom || 'Alumne';
+                    modalClasse.textContent = item.dataset.classe || 'Sense grup';
+                    modalEstatBadge.textContent = item.dataset.estatBadge || '';
+                    modalEstatBadge.className = item.dataset.estatClasse || 'null_badge';
+                    modalEstatText.textContent = item.dataset.estat || '';
+
+                    modalAccesFila.hidden = item.dataset.accesLliure !== '1';
+
+                    if (item.dataset.hora) {
+                        modalHora.textContent = item.dataset.hora;
+                        modalHoraFila.hidden = false;
+                    } else {
+                        modalHora.textContent = '';
+                        modalHoraFila.hidden = true;
                     }
 
-                    if (active) {
-                        await stopCamera();
-                        return;
+                    if (item.dataset.punt) {
+                        modalPunt.textContent = item.dataset.punt;
+                        modalPuntFila.hidden = false;
+                    } else {
+                        modalPunt.textContent = '';
+                        modalPuntFila.hidden = true;
                     }
 
-                    if (typeof Html5Qrcode === 'undefined') {
-                        if (cameraErrorEl) {
-                            cameraErrorEl.textContent = 'No s\'ha pogut carregar el lector de càmera. Pots escriure o escanejar el codi manualment.';
-                            cameraErrorEl.hidden = false;
+                    modalAlumne.hidden = false;
+                    if (btnTancarModal) {
+                        btnTancarModal.focus();
+                    }
+                };
+
+                document.querySelectorAll('.alumne_item').forEach((item) => {
+                    item.addEventListener('click', () => obrirModalAlumne(item));
+                    item.addEventListener('keydown', (event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault();
+                            obrirModalAlumne(item);
                         }
-                        return;
-                    }
+                    });
+                });
 
-                    try {
-                        readerEl.hidden = false;
-                        scanner = new Html5Qrcode('qr-reader');
-                        active = true;
-                        (btnCameraText || btnCamera).textContent = 'Tancar càmera';
+                if (btnTancarModal) {
+                    btnTancarModal.addEventListener('click', tancarModalAlumne);
+                }
 
-                        await scanner.start(
-                            { facingMode: 'environment' },
-                            { fps: 10, qrbox: { width: 220, height: 220 } },
-                            async (decodedText) => {
-                                codiInput.value = decodedText.trim();
-                                await stopCamera();
-                                qrForm.submit();
-                            },
-                            () => {}
-                        );
-                    } catch (err) {
-                        await stopCamera();
-                        if (cameraErrorEl) {
-                            cameraErrorEl.textContent = 'No s\'ha pogut accedir a la càmera. Pots introduir el codi manualment.';
-                            cameraErrorEl.hidden = false;
+                if (btnTancarModalPeu) {
+                    btnTancarModalPeu.addEventListener('click', tancarModalAlumne);
+                }
+
+                if (modalAlumne) {
+                    modalAlumne.addEventListener('click', (event) => {
+                        if (event.target === modalAlumne) {
+                            tancarModalAlumne();
                         }
+                    });
+                }
+
+                document.addEventListener('keydown', (event) => {
+                    if (event.key === 'Escape' && modalAlumne && !modalAlumne.hidden) {
+                        tancarModalAlumne();
                     }
                 });
             });

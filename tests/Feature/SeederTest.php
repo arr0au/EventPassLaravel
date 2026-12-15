@@ -24,8 +24,9 @@ class SeederTest extends TestCase
         $this->assertSame(1, Escanejador::where('Nom', 'escanejador')->count());
         $this->assertSame(28, Escanejador::count());
         $this->assertSame(314, Alumne::count());
-        $this->assertSame(19, Esdeveniment::count());
-        $this->assertSame(165, Matriculacio::count());
+        $this->assertSame(38, Esdeveniment::count());
+        $this->assertSame(265, Matriculacio::count());
+        $this->assertSame(0, Esdeveniment::whereDoesntHave('matriculacions')->count());
     }
 
     public function test_seeded_admin_can_authenticate(): void

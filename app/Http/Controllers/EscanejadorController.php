@@ -81,9 +81,14 @@ class EscanejadorController extends Controller
                 ->with('resultat_qr', [
                     'correcte' => false,
                     'titol' => 'Incorrecte',
-                    'missatge' => "El codi «{$codi}» no coincideix amb cap alumne a la base de dades.",
+                    'missatge' => 'El codi introduït no coincideix amb cap alumne a la base de dades.',
                 ]);
         }
+
+        $nomComplet = trim("{$alumne->Nom} {$alumne->Cognom}");
+        $etiquetaAlumne = $alumne->GrupClasse
+            ? "{$nomComplet} ({$alumne->GrupClasse})"
+            : $nomComplet;
 
         $matriculacio = Matriculacio::where('persona_id', $alumne->DNI_NIE)
             ->where('Tipus_Persona', 'alumne')
@@ -128,8 +133,8 @@ class EscanejadorController extends Controller
                     'tipus' => 'acces_lliure',
                     'titol' => 'Accés lliure',
                     'missatge' => $jaValidat
-                        ? "{$alumne->Nom} {$alumne->Cognom} ({$alumne->DNI_NIE}) ja havia accedit (Accés lliure) a «{$esdeveniment->Nom}»."
-                        : "{$alumne->Nom} {$alumne->Cognom} ({$alumne->DNI_NIE}) té accés lliure a «{$esdeveniment->Nom}» (+1 punt).",
+                        ? "{$etiquetaAlumne} ja havia accedit (Accés lliure) a «{$esdeveniment->Nom}»."
+                        : "{$etiquetaAlumne} té accés lliure a «{$esdeveniment->Nom}» (+1 punt).",
                 ]);
         }
 
@@ -140,7 +145,7 @@ class EscanejadorController extends Controller
                 ->with('resultat_qr', [
                     'correcte' => false,
                     'titol' => 'Incorrecte',
-                    'missatge' => "L'alumne {$alumne->Nom} {$alumne->Cognom} ({$alumne->DNI_NIE}) no està matriculat a «{$esdeveniment->Nom}».",
+                    'missatge' => "L'alumne {$etiquetaAlumne} no està matriculat a «{$esdeveniment->Nom}».",
                 ]);
         }
 
@@ -167,8 +172,8 @@ class EscanejadorController extends Controller
                 'correcte' => true,
                 'titol' => 'Correcte',
                 'missatge' => $jaValidat
-                    ? "{$alumne->Nom} {$alumne->Cognom} ({$alumne->DNI_NIE}) ja estava verificat a «{$esdeveniment->Nom}»."
-                    : "{$alumne->Nom} {$alumne->Cognom} ({$alumne->DNI_NIE}) verificat a «{$esdeveniment->Nom}» (+1 punt).",
+                    ? "{$etiquetaAlumne} ja estava verificat a «{$esdeveniment->Nom}»."
+                    : "{$etiquetaAlumne} verificat a «{$esdeveniment->Nom}» (+1 punt).",
             ]);
     }
 
