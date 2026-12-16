@@ -18,6 +18,7 @@ Route::redirect('/', '/login');
 Route::get('/login', [AuthController::class, 'mostrarLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::get('/ranking_clase', [AlumneController::class, 'ranquingClassesPublic'])->name('ranking.clase');
 
 Route::middleware('rol:alumne')->group(function () {
     Route::get('/espai/alumne', [AlumneController::class, 'inici'])->name('alumne.inici');

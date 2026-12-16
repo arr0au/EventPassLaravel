@@ -7,8 +7,10 @@ use App\Models\Convidat;
 use App\Models\Esdeveniment;
 use App\Models\Matriculacio;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\View\View;
 
 class AlumneController extends Controller
 {
@@ -232,32 +234,7 @@ class AlumneController extends Controller
 
         $primer = $totsAlumnes->first();
 
-        $millorClasse = Alumne::selectRaw('GrupClasse, SUM(Puntuacio) as total_punts')
-            ->groupBy('GrupClasse')
-            ->orderByDesc('total_punts')
-            ->orderBy('GrupClasse')
-            ->first();
-
-        $classesRanquing = Alumne::query()
-            ->selectRaw('GrupClasse, COUNT(*) as total_alumnes, SUM(Puntuacio) as total_punts')
-            ->when($classe !== '', fn ($q) => $q->where('GrupClasse', 'like', "%{$classe}%"))
-            ->groupBy('GrupClasse')
-            ->orderByDesc('total_punts')
-            ->orderBy('GrupClasse')
-            ->get()
-            ->values()
-            ->map(function (Alumne $fila, int $index): array {
-                $totalAlumnes = (int) $fila->total_alumnes;
-                $totalPunts = (int) $fila->total_punts;
-
-                return [
-                    'posicio' => $index + 1,
-                    'grup' => $fila->GrupClasse,
-                    'total_alumnes' => $totalAlumnes,
-                    'total_punts' => $totalPunts,
-                    'mitjana_punts' => $totalAlumnes > 0 ? round($totalPunts / $totalAlumnes, 2) : 0,
-                ];
-            });
+        [$millorClasse, $classesRanquing] = $this->obtenirDadesRanquingClasses($classe);
 
         $classeSeleccionadaParam = trim((string) $request->input('classe_seleccionada'));
         $classeSeleccionada = $classeSeleccionadaParam !== ''
@@ -308,11 +285,58 @@ class AlumneController extends Controller
         ));
     }
 
+    public function ranquingClassesPublic(Request $request): View
+    {
+        $classe = trim((string) $request->input('classe'));
+        [$millorClasse, $classesRanquing] = $this->obtenirDadesRanquingClasses($classe);
+
+        return view('public.ranking_clase', compact(
+            'classesRanquing',
+            'millorClasse',
+            'classe'
+        ));
+    }
+
     public function inici(Request $request)
     {
         $alumne = Alumne::with(['convidats', 'matriculacions.esdeveniment'])
             ->findOrFail($request->session()->get('usuari_id'));
 
         return view('user.inici_alumne', compact('alumne'));
+    }
+
+    /**
+     * @return array{0: ?Alumne, 1: Collection<int, array{posicio: int, grup: string, total_alumnes: int, total_punts: int, mitjana_punts: float|int}>}
+     */
+    private function obtenirDadesRanquingClasses(string $classe): array
+    {
+        $millorClasse = Alumne::selectRaw('GrupClasse, SUM(Puntuacio) as total_punts')
+            ->groupBy('GrupClasse')
+            ->orderByDesc('total_punts')
+            ->orderBy('GrupClasse')
+            ->first();
+
+        $classesRanquing = Alumne::query()
+            ->selectRaw('GrupClasse, COUNT(*) as total_alumnes, SUM(Puntuacio) as total_punts')
+            ->when($classe !== '', fn ($q) => $q->where('GrupClasse', 'like', "%{$classe}%"))
+            ->groupBy('GrupClasse')
+            ->orderByDesc('total_punts')
+            ->orderBy('GrupClasse')
+            ->get()
+            ->values()
+            ->map(function (Alumne $fila, int $index): array {
+                $totalAlumnes = (int) $fila->total_alumnes;
+                $totalPunts = (int) $fila->total_punts;
+
+                return [
+                    'posicio' => $index + 1,
+                    'grup' => (string) $fila->GrupClasse,
+                    'total_alumnes' => $totalAlumnes,
+                    'total_punts' => $totalPunts,
+                    'mitjana_punts' => $totalAlumnes > 0 ? round($totalPunts / $totalAlumnes, 2) : 0,
+                ];
+            });
+
+        return [$millorClasse, $classesRanquing];
     }
 }
