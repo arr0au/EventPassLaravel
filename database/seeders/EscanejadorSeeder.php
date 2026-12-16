@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Escanejador;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class EscanejadorSeeder extends Seeder
 {
@@ -13,9 +14,13 @@ class EscanejadorSeeder extends Seeder
      */
     public function run(): void
     {
-        Escanejador::updateOrCreate(
-            ['Nom' => 'escanejador'],
-            ['Contrasenya' => Hash::make('1234')],
-        );
+        $escanejador = Escanejador::firstOrNew(['Nom' => 'escanejador']);
+        $escanejador->Contrasenya = Hash::make('1234');
+
+        if (! filled($escanejador->QR_Personal)) {
+            $escanejador->QR_Personal = Str::random(64);
+        }
+
+        $escanejador->save();
     }
 }

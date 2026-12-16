@@ -74,6 +74,26 @@ class EscanejadorController extends Controller
             ->orWhere('QR_Personal', $codi)
             ->first();
 
+        if (! $alumne && $escanejadorEscanejat = Escanejador::where('QR_Personal', $codi)->first()) {
+            $permes = in_array($escanejador->Nom, config('services.jornada.escanejadors_porta', []), true);
+
+            return redirect()
+                ->route('escanejador.inici', ['esdeveniment_id' => $esdeveniment->id])
+                ->withInput($request->only(['punt_de_control']))
+                ->with('resultat_qr', $permes
+                    ? [
+                        'correcte' => true,
+                        'tipus' => 'acces_lliure',
+                        'titol' => 'Escanejador',
+                        'missatge' => "{$escanejadorEscanejat->Nom} és escanejador: accés permès.",
+                    ]
+                    : [
+                        'correcte' => false,
+                        'titol' => 'Incorrecte',
+                        'missatge' => 'Els escanejadors no poden escanejar altres escanejadors.',
+                    ]);
+        }
+
         if (! $alumne) {
             return redirect()
                 ->route('escanejador.inici', ['esdeveniment_id' => $esdeveniment->id])

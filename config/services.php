@@ -28,6 +28,13 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'jornada' => [
+        'login_url' => env('JORNADA_LOGIN_URL', 'https://eventpass.duckdns.org/login'),
+        'partylan_primer_torn_url' => env('JORNADA_PARTYLAN_PRIMER_TORN_URL', 'https://forms.gle/WXiNavSNyQ2mpkXQA'),
+        'partylan_segon_torn_url' => env('JORNADA_PARTYLAN_SEGON_TORN_URL', 'https://forms.gle/b6WgNaPCtEmFroMC6'),
+        'escanejadors_porta' => array_filter(array_map('trim', explode(',', (string) env('JORNADA_ESCANEJADORS_PORTA', 'EscanejadorPorta')))),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
