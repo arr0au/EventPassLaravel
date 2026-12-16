@@ -1,12 +1,9 @@
 Hola, {!! $nomComplet !!},
 
-Aquest correu és per enviar-te el QR que necessitaràs sí o sí per accedir a la Jornada Solidària 2026-2027. A continuació tens informació sobre el teu registre:
-@if ($partylanEnllacos !== [])
-
-Si et ve de gust apuntar-te a la PartyLAN, un event on heu de portar els vostres ordinadors, i es jugarà a diversos jocs en la xarxa local. Hi ha places limitades; aquí tens un formulari d'inscripció. Recorda que només pots assistir a l'horari contrari al que fas l'activitat obligatòria.
-@foreach ($partylanEnllacos as $enllac)
-{!! $enllac['etiqueta'] !!}: {!! $enllac['url'] !!}
-@endforeach
+@if ($usuari && $contrasenya)
+Aquí tens el teu QR personal i les credencials d'escanejador per a la Jornada Solidària 2026-2027.
+@else
+Aquí tens el teu QR personal (obligatori per accedir a la Jornada Solidària 2026-2027). Recomanem descarregar-lo abans de venir.
 @endif
 @if ($actes !== [] || $accesLliure)
 
@@ -31,17 +28,27 @@ Ubicació: Pots entrar a qualsevol activitat de la jornada.
 @endif
 @if ($usuari && $contrasenya)
 
-Dades d'inici de sessió (escanejador)
+Dades d'escanejador
 Usuari: {!! $usuari !!}
 Contrasenya: {!! $contrasenya !!}
 Accés: {!! $loginUrl !!}
 @endif
 @if ($qrPng)
 
-QR: adjunt com a imatge (QR-Jornada-Solidaria.png). És molt recomanable descarregar la imatge per no dependre de la connexió a la xarxa.
+QR: adjunt com a imatge (QR-Jornada-Solidaria.png).
+@endif
+@if ($partylanEnllacos !== [])
 
-En entrar a l'institut us escanejaran el QR per poder accedir.
+Si vols participar a la partylan, aquí tens l'enllaç:
+@foreach ($partylanEnllacos as $enllac)
+{!! $enllac['etiqueta'] !!}: {!! $enllac['url'] !!}
+@endforeach
 @endif
 
-Moltes gràcies per la vostra atenció, esperem que gaudiu de l'event.
-Bon Nadal :)
+Pots col·laborar amb donacions:
+- 0,50 €: un tiquet, amb aportacions destinades a LAL-D o APRODEGA.
+- 100 g d’aliments: un tiquet, per a L’Entorn. Es recolliran oli, llaunes de conserves, pasta, llegums secs o cuits i llet. També es podran aportar productes d’higiene femenina.
+- 100 g de menjar per a gats: un tiquet, per a APRODEGA. Es podrà portar pinso o menjar humit.
+
+Bon Nadal!
+El QR és personal i intransferible.

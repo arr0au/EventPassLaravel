@@ -18,6 +18,7 @@ use Throwable;
 
 #[Signature('jornada:enviar-correus
     {--tipus=tots : alumnes, convidats, escanejadors o tots}
+    {--demo : Envia 1 correu de prova de cada cas (requereix --test-to)}
     {--dry-run : Mostra a qui s\'enviaria sense enviar res}
     {--test-to= : Envia els correus a aquesta adreça en lloc de a les persones reals}
     {--limit= : Màxim de correus a enviar}
@@ -37,39 +38,50 @@ class EnviarCorreusJornada extends Command
             return self::FAILURE;
         }
 
-        $tipus = (string) $this->option('tipus');
-        $teTipus = fn (string $nom): bool => in_array($tipus, ['tots', $nom], true);
-
-        $destinataris = [];
-
-        if ($teTipus('alumnes')) {
-            array_push($destinataris, ...$this->destinatarisAlumnes());
-        }
-
-        if ($teTipus('convidats')) {
-            array_push($destinataris, ...$this->destinatarisConvidats());
-        }
-
-        if ($teTipus('escanejadors')) {
-            array_push($destinataris, ...$this->destinatarisEscanejadors());
-        }
-
-        $only = mb_strtolower(trim((string) $this->option('only')));
-        if ($only !== '') {
-            $destinataris = array_values(array_filter(
-                $destinataris,
-                fn (array $d): bool => mb_strtolower($d['correu']) === $only
-            ));
-        }
-
-        $limit = $this->option('limit') !== null ? (int) $this->option('limit') : null;
         $testTo = trim((string) $this->option('test-to'));
-        if ($testTo !== '' && $limit === null) {
-            $limit = 1;
-        }
 
-        if ($limit !== null) {
-            $destinataris = array_slice($destinataris, 0, $limit);
+        if ($this->option('demo')) {
+            if ($testTo === '' || ! filter_var($testTo, FILTER_VALIDATE_EMAIL)) {
+                $this->error('Per seguretat, --demo requereix un correu vàlid a --test-to=el_teu@correu.com');
+
+                return self::FAILURE;
+            }
+
+            $destinataris = $this->destinatarisDemo($testTo);
+        } else {
+            $tipus = (string) $this->option('tipus');
+            $teTipus = fn (string $nom): bool => in_array($tipus, ['tots', $nom], true);
+
+            $destinataris = [];
+
+            if ($teTipus('alumnes')) {
+                array_push($destinataris, ...$this->destinatarisAlumnes());
+            }
+
+            if ($teTipus('convidats')) {
+                array_push($destinataris, ...$this->destinatarisConvidats());
+            }
+
+            if ($teTipus('escanejadors')) {
+                array_push($destinataris, ...$this->destinatarisEscanejadors());
+            }
+
+            $only = mb_strtolower(trim((string) $this->option('only')));
+            if ($only !== '') {
+                $destinataris = array_values(array_filter(
+                    $destinataris,
+                    fn (array $d): bool => mb_strtolower($d['correu']) === $only
+                ));
+            }
+
+            $limit = $this->option('limit') !== null ? (int) $this->option('limit') : null;
+            if ($testTo !== '' && $limit === null) {
+                $limit = 1;
+            }
+
+            if ($limit !== null) {
+                $destinataris = array_slice($destinataris, 0, $limit);
+            }
         }
 
         $this->info(count($destinataris).' correu(s) preparats.');
@@ -96,6 +108,7 @@ class EnviarCorreusJornada extends Command
                     usuari: $destinatari['usuari'],
                     contrasenya: $destinatari['contrasenya'],
                     partylanEnllacos: $destinatari['partylan_enllacos'],
+                    assumpte: $destinatari['assumpte'] ?? null,
                 );
 
                 Mail::to($testTo !== '' ? $testTo : $destinatari['correu'])->send($mailable);
@@ -114,6 +127,122 @@ class EnviarCorreusJornada extends Command
         $this->info("Enviats: {$enviats} · Fallits: {$fallits}");
 
         return $fallits > 0 ? self::FAILURE : self::SUCCESS;
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    private function destinatarisDemo(string $correuDesti): array
+    {
+        $actesPrimerTorn = [[
+            'nom' => 'Presentació 1 (Primera Hora)',
+            'data' => '18/12/2026',
+            'horari' => '15:00 – 16:00',
+            'ubicacio' => 'A17',
+        ]];
+
+        $actesSegonTorn = [[
+            'nom' => 'Presentació 4 (Segona Hora)',
+            'data' => '18/12/2026',
+            'horari' => '16:00 – 17:00',
+            'ubicacio' => 'A21',
+        ]];
+
+        $actesOrganitzacio = [[
+            'nom' => 'DEF 1 (A17)',
+            'data' => '18/12/2026',
+            'horari' => '15:00 – 18:00',
+            'ubicacio' => 'A17',
+        ]];
+
+        $actesEscanejador = [[
+            'nom' => null,
+            'data' => null,
+            'horari' => '15:00 – 18:00',
+            'ubicacio' => 'Entrada (CONTROL ACCÉS)',
+        ]];
+
+        $actesConvidat = [[
+            'nom' => 'Presentació 2 (Primera Hora)',
+            'data' => '18/12/2026',
+            'horari' => '15:00 – 16:00',
+            'ubicacio' => 'A18',
+        ]];
+
+        return [
+            [
+                'tipus' => 'demo:visitant-1r-torn',
+                'correu' => $correuDesti,
+                'nom' => 'Laura Exemple',
+                'actes' => $actesPrimerTorn,
+                'acces_lliure' => false,
+                'qr' => 'DEMO-QR-VISITANT-1R-TORN',
+                'usuari' => null,
+                'contrasenya' => null,
+                'partylan_enllacos' => $this->enllacosPartylanPerAlumne($actesPrimerTorn, false),
+                'assumpte' => '[PROVA 1/6 · Visitant 1r torn 15:00] El teu QR per a la Jornada Solidària 2026-2027',
+            ],
+            [
+                'tipus' => 'demo:visitant-2n-torn',
+                'correu' => $correuDesti,
+                'nom' => 'Marc Exemple',
+                'actes' => $actesSegonTorn,
+                'acces_lliure' => false,
+                'qr' => 'DEMO-QR-VISITANT-2N-TORN',
+                'usuari' => null,
+                'contrasenya' => null,
+                'partylan_enllacos' => $this->enllacosPartylanPerAlumne($actesSegonTorn, false),
+                'assumpte' => '[PROVA 2/6 · Visitant 2n torn 16:00] El teu QR per a la Jornada Solidària 2026-2027',
+            ],
+            [
+                'tipus' => 'demo:acces-lliure',
+                'correu' => $correuDesti,
+                'nom' => 'Paula Exemple',
+                'actes' => [],
+                'acces_lliure' => true,
+                'qr' => 'DEMO-QR-ACCES-LLIURE',
+                'usuari' => null,
+                'contrasenya' => null,
+                'partylan_enllacos' => $this->enllacosPartylanPerAlumne([], true),
+                'assumpte' => '[PROVA 3/6 · Accés lliure] El teu QR per a la Jornada Solidària 2026-2027',
+            ],
+            [
+                'tipus' => 'demo:organitzacio',
+                'correu' => $correuDesti,
+                'nom' => 'Pau Exemple',
+                'actes' => $actesOrganitzacio,
+                'acces_lliure' => false,
+                'qr' => 'DEMO-QR-ORGANITZACIO',
+                'usuari' => null,
+                'contrasenya' => null,
+                'partylan_enllacos' => $this->enllacosPartylanPerAlumne($actesOrganitzacio, false),
+                'assumpte' => '[PROVA 4/6 · Alumne Organització] El teu QR per a la Jornada Solidària 2026-2027',
+            ],
+            [
+                'tipus' => 'demo:escanejador',
+                'correu' => $correuDesti,
+                'nom' => 'Alex Exemple',
+                'actes' => $actesEscanejador,
+                'acces_lliure' => false,
+                'qr' => 'DEMO-QR-ESCANEJADOR',
+                'usuari' => 'Alex Exemple',
+                'contrasenya' => 'Ab3X9kLm',
+                'partylan_enllacos' => [],
+                'assumpte' => '[PROVA 5/6 · Escanejador] El teu QR per a la Jornada Solidària 2026-2027',
+            ],
+            [
+                'tipus' => 'demo:convidat',
+                'correu' => $correuDesti,
+                'nom' => 'Marta Exemple',
+                'actes' => $actesConvidat,
+                'acces_lliure' => false,
+                'qr' => 'DEMO-QR-CONVIDAT',
+                'usuari' => null,
+                'contrasenya' => null,
+                'partylan_enllacos' => [],
+                'assumpte' => '[PROVA 6/6 · Convidat] El teu QR per a la Jornada Solidària 2026-2027',
+            ],
+        ];
     }
 
     /**

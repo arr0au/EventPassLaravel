@@ -17,84 +17,95 @@
                     </tr>
                     <tr>
                         <td style="padding:8px 24px 24px;font-size:15px;line-height:1.5;">
-                            <p>Hola, {{ $nomComplet }},</p>
+                            <p style="margin:0 0 10px;">Hola, {{ $nomComplet }},</p>
 
-                            <p>
-                                Aquest correu és per enviar-te el QR que necessitaràs
-                                <strong>sí o sí</strong> per accedir a la Jornada Solidària 2026-2027.
-                                A continuació tens informació sobre el teu registre:
+                            <p style="margin:0 0 14px;">
+                                @if ($usuari && $contrasenya)
+                                    Aquí tens el teu QR personal i les credencials d'escanejador per a la Jornada Solidària 2026-2027.
+                                @else
+                                    Aquí tens el teu QR personal (obligatori per accedir a la Jornada Solidària 2026-2027). Recomanem descarregar-lo abans de venir.
+                                @endif
                             </p>
+
+                            @php
+                                $teInfo = $actes !== [] || $accesLliure || ($usuari && $contrasenya);
+                            @endphp
+
+                            @if ($teInfo || $qrPng)
+                                <div style="margin:14px 0;font-size:0;text-align:center;">
+                                    @if ($teInfo)
+                                        <div style="display:inline-block;vertical-align:top;width:100%;max-width:295px;text-align:left;font-size:14px;line-height:1.5;box-sizing:border-box;padding:0 10px 12px 0;">
+                                            @if ($actes !== [] || $accesLliure)
+                                                <div style="background-color:#e6f0eb;border-radius:10px;padding:12px 14px;">
+                                                    @forelse ($actes as $acte)
+                                                        @if (! $loop->first)
+                                                            <hr style="border:none;border-top:1px solid #c5ddd1;margin:8px 0;">
+                                                        @endif
+                                                        @if (! empty($acte['nom']))
+                                                            <strong>Activitat:</strong> {{ $acte['nom'] }}<br>
+                                                        @endif
+                                                        @if (! empty($acte['data']))
+                                                            <strong>Data:</strong> {{ $acte['data'] }}<br>
+                                                        @endif
+                                                        <strong>Horari:</strong> {{ $acte['horari'] }}<br>
+                                                        <strong>Ubicació:</strong> {{ $acte['ubicacio'] }}
+                                                    @empty
+                                                        @if ($accesLliure)
+                                                            <strong>Horari:</strong> Accés lliure<br>
+                                                            <strong>Ubicació:</strong> Pots entrar a qualsevol activitat de la jornada.
+                                                        @endif
+                                                    @endforelse
+                                                </div>
+                                            @endif
+
+                                            @if ($usuari && $contrasenya)
+                                                <div style="background-color:#eff6ff;border:1px solid #93c5fd;border-radius:10px;padding:12px 14px;{{ ($actes !== [] || $accesLliure) ? 'margin-top:10px;' : '' }}">
+                                                    <strong>Dades d'escanejador</strong><br>
+                                                    <strong>Usuari:</strong> {{ $usuari }}<br>
+                                                    <strong>Contrasenya:</strong> <span style="font-family:Consolas,Menlo,monospace;">{{ $contrasenya }}</span><br>
+                                                    <strong>Accés:</strong> <a href="{{ $loginUrl }}" style="color:#1d4ed8;">{{ $loginUrl }}</a>
+                                                </div>
+                                            @endif
+                                        </div>
+                                    @endif
+
+                                    @if ($qrPng)
+                                        <div style="display:inline-block;vertical-align:top;width:100%;max-width:205px;text-align:center;font-size:12px;color:#52635a;box-sizing:border-box;padding:0 0 12px;">
+                                            <div style="border:1px solid #e1eae4;border-radius:10px;background:#ffffff;padding:8px;display:inline-block;">
+                                                <img src="cid:{{ $qrCid }}"
+                                                     alt="El teu codi QR personal" width="180" height="180"
+                                                     style="display:block;width:180px;height:180px;border:0;">
+                                            </div>
+                                            <div style="margin-top:6px;font-size:11px;color:#52635a;">QR-Jornada-Solidaria.png</div>
+                                        </div>
+                                    @endif
+                                </div>
+                            @endif
 
                             @if ($partylanEnllacos !== [])
-                                <p>
-                                    Si et ve de gust apuntar-te a la <strong>PartyLAN</strong>, un event on heu de portar
-                                    els vostres ordinadors, i es jugarà a diversos jocs en la xarxa local. Hi ha places
-                                    limitades; aquí tens un formulari d'inscripció. Recorda que només pots assistir a
-                                    l'horari contrari al que fas l'activitat obligatòria.
-                                    @foreach ($partylanEnllacos as $enllac)
-                                        <br>
-                                        <a href="{{ $enllac['url'] }}" style="color:#236b4e;font-weight:bold;">{{ $enllac['etiqueta'] }}</a>
-                                    @endforeach
+                                <p style="margin:0 0 14px;">
+                                    Si vols participar a la partylan, aquí tens l'enllaç:
+                                    @if (count($partylanEnllacos) === 1)
+                                        <a href="{{ $partylanEnllacos[0]['url'] }}" style="color:#236b4e;font-weight:bold;">{{ $partylanEnllacos[0]['etiqueta'] }}</a>
+                                    @else
+                                        @foreach ($partylanEnllacos as $enllac)
+                                            <br>
+                                            <a href="{{ $enllac['url'] }}" style="color:#236b4e;font-weight:bold;">{{ $enllac['etiqueta'] }}</a>
+                                        @endforeach
+                                    @endif
                                 </p>
                             @endif
 
-                            @if ($actes !== [] || $accesLliure)
-                                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#e6f0eb;border-radius:10px;margin:16px 0;">
-                                    <tr>
-                                        <td style="padding:14px 16px;font-size:14px;line-height:1.6;">
-                                            @forelse ($actes as $acte)
-                                                @if (! $loop->first)
-                                                    <hr style="border:none;border-top:1px solid #c5ddd1;margin:10px 0;">
-                                                @endif
-                                                @if (! empty($acte['nom']))
-                                                    <strong>Activitat:</strong> {{ $acte['nom'] }}<br>
-                                                @endif
-                                                @if (! empty($acte['data']))
-                                                    <strong>Data:</strong> {{ $acte['data'] }}<br>
-                                                @endif
-                                                <strong>Horari:</strong> {{ $acte['horari'] }}<br>
-                                                <strong>Ubicació:</strong> {{ $acte['ubicacio'] }}
-                                            @empty
-                                                @if ($accesLliure)
-                                                    <strong>Horari:</strong> Accés lliure<br>
-                                                    <strong>Ubicació:</strong> Pots entrar a qualsevol activitat de la jornada.
-                                                @endif
-                                            @endforelse
-                                        </td>
-                                    </tr>
-                                </table>
-                            @endif
+                            <div style="background-color:#f8faf9;border:1px solid #e1eae4;border-radius:10px;padding:12px 14px;margin:14px 0;font-size:13px;line-height:1.5;">
+                                <p style="margin:0 0 6px;font-weight:bold;color:#1c2b24;">Pots col·laborar amb donacions:</p>
+                                <ul style="margin:0;padding-left:18px;">
+                                    <li><strong>0,50 €:</strong> un tiquet, amb aportacions destinades a LAL-D o APRODEGA.</li>
+                                    <li><strong>100 g d’aliments:</strong> un tiquet, per a L’Entorn. Es recolliran oli, llaunes de conserves, pasta, llegums secs o cuits i llet. També es podran aportar productes d’higiene femenina.</li>
+                                    <li><strong>100 g de menjar per a gats:</strong> un tiquet, per a APRODEGA. Es podrà portar pinso o menjar humit.</li>
+                                </ul>
+                            </div>
 
-                            @if ($usuari && $contrasenya)
-                                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#eff6ff;border:1px solid #93c5fd;border-radius:10px;margin:16px 0;">
-                                    <tr>
-                                        <td style="padding:14px 16px;font-size:14px;line-height:1.6;">
-                                            <strong>Dades d'inici de sessió (escanejador)</strong><br>
-                                            <strong>Usuari:</strong> {{ $usuari }}<br>
-                                            <strong>Contrasenya:</strong> <span style="font-family:Consolas,Menlo,monospace;">{{ $contrasenya }}</span><br>
-                                            <strong>Accés:</strong> <a href="{{ $loginUrl }}" style="color:#1d4ed8;">{{ $loginUrl }}</a>
-                                        </td>
-                                    </tr>
-                                </table>
-                            @endif
-
-                            @if ($qrPng)
-                                <p>
-                                    <strong>QR:</strong> adjunt com a imatge (<em>QR-Jornada-Solidaria.png</em>).
-                                    És molt recomanable descarregar la imatge per no dependre de la connexió a la xarxa.
-                                </p>
-                                <p style="text-align:center;margin:18px 0;">
-                                    <img src="{{ $message->embedData($qrPng, 'qr-inline.png', 'image/png') }}"
-                                         alt="El teu codi QR personal" width="240" height="240"
-                                         style="display:inline-block;width:240px;height:240px;border:1px solid #e1eae4;border-radius:10px;padding:8px;background:#ffffff;">
-                                </p>
-                                <p>En entrar a l'institut us escanejaran el QR per poder accedir.</p>
-                            @endif
-
-                            <p>
-                                Moltes gràcies per la vostra atenció, esperem que gaudiu de l'event.<br>
-                                Bon Nadal :)
-                            </p>
+                            <p style="margin:14px 0 0;">Bon Nadal!</p>
                         </td>
                     </tr>
                 </table>

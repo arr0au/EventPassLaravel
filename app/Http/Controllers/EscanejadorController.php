@@ -110,6 +110,23 @@ class EscanejadorController extends Controller
             ? "{$nomComplet} ({$alumne->GrupClasse})"
             : $nomComplet;
 
+        $jaEscanejatPerAquestEscanejador = Matriculacio::where('persona_id', $alumne->DNI_NIE)
+            ->where('Tipus_Persona', 'alumne')
+            ->where('escanejador_id', $escanejador->id)
+            ->where('Validacio_correcta', true)
+            ->exists();
+
+        if ($jaEscanejatPerAquestEscanejador) {
+            return redirect()
+                ->route('escanejador.inici', ['esdeveniment_id' => $esdeveniment->id])
+                ->withInput($request->only(['punt_de_control']))
+                ->with('resultat_qr', [
+                    'correcte' => false,
+                    'titol' => 'Ja validat',
+                    'missatge' => "Ja has escanejat {$etiquetaAlumne} anteriorment. Un escanejador només pot validar cada alumne una vegada.",
+                ]);
+        }
+
         $matriculacio = Matriculacio::where('persona_id', $alumne->DNI_NIE)
             ->where('Tipus_Persona', 'alumne')
             ->where('esdeveniment_id', $esdeveniment->id)
@@ -120,30 +137,39 @@ class EscanejadorController extends Controller
         if ($alumne->Acces_Lliure) {
             $jaValidat = $matriculacio?->Validacio_correcta ?? false;
 
-            if (! $jaValidat) {
-                DB::transaction(function () use ($matriculacio, $alumne, $esdeveniment, $escanejador, $punt, $ara): void {
-                    $dades = [
-                        'escanejador_id' => $escanejador->id,
-                        'Punt_de_control' => $punt,
-                        'Data' => $ara->toDateString(),
-                        'Hora' => $ara->format('H:i:s'),
-                        'Validacio_correcta' => true,
-                    ];
-
-                    if (! $matriculacio) {
-                        Matriculacio::create([
-                            ...$dades,
-                            'persona_id' => $alumne->DNI_NIE,
-                            'Tipus_Persona' => 'alumne',
-                            'esdeveniment_id' => $esdeveniment->id,
-                        ]);
-                    } else {
-                        $matriculacio->update($dades);
-                    }
-
-                    $alumne->increment('Puntuacio', 1);
-                });
+            if ($jaValidat) {
+                return redirect()
+                    ->route('escanejador.inici', ['esdeveniment_id' => $esdeveniment->id])
+                    ->withInput($request->only(['punt_de_control']))
+                    ->with('resultat_qr', [
+                        'correcte' => false,
+                        'titol' => 'Ja validat',
+                        'missatge' => "{$etiquetaAlumne} ja estava validat (Accés lliure) a «{$esdeveniment->Nom}».",
+                    ]);
             }
+
+            DB::transaction(function () use ($matriculacio, $alumne, $esdeveniment, $escanejador, $punt, $ara): void {
+                $dades = [
+                    'escanejador_id' => $escanejador->id,
+                    'Punt_de_control' => $punt,
+                    'Data' => $ara->toDateString(),
+                    'Hora' => $ara->format('H:i:s'),
+                    'Validacio_correcta' => true,
+                ];
+
+                if (! $matriculacio) {
+                    Matriculacio::create([
+                        ...$dades,
+                        'persona_id' => $alumne->DNI_NIE,
+                        'Tipus_Persona' => 'alumne',
+                        'esdeveniment_id' => $esdeveniment->id,
+                    ]);
+                } else {
+                    $matriculacio->update($dades);
+                }
+
+                $alumne->increment('Puntuacio', 1);
+            });
 
             return redirect()
                 ->route('escanejador.inici', ['esdeveniment_id' => $esdeveniment->id])
@@ -152,9 +178,7 @@ class EscanejadorController extends Controller
                     'correcte' => true,
                     'tipus' => 'acces_lliure',
                     'titol' => 'Accés lliure',
-                    'missatge' => $jaValidat
-                        ? "{$etiquetaAlumne} ja havia accedit (Accés lliure) a «{$esdeveniment->Nom}»."
-                        : "{$etiquetaAlumne} té accés lliure a «{$esdeveniment->Nom}» (+1 punt).",
+                    'missatge' => "{$etiquetaAlumne} té accés lliure a «{$esdeveniment->Nom}» (+1 punt).",
                 ]);
         }
 
@@ -169,21 +193,28 @@ class EscanejadorController extends Controller
                 ]);
         }
 
-        $jaValidat = $matriculacio->Validacio_correcta;
-
-        if (! $jaValidat) {
-            DB::transaction(function () use ($matriculacio, $alumne, $escanejador, $punt, $ara): void {
-                $matriculacio->update([
-                    'escanejador_id' => $escanejador->id,
-                    'Punt_de_control' => $punt,
-                    'Data' => $ara->toDateString(),
-                    'Hora' => $ara->format('H:i:s'),
-                    'Validacio_correcta' => true,
+        if ($matriculacio->Validacio_correcta) {
+            return redirect()
+                ->route('escanejador.inici', ['esdeveniment_id' => $esdeveniment->id])
+                ->withInput($request->only(['punt_de_control']))
+                ->with('resultat_qr', [
+                    'correcte' => false,
+                    'titol' => 'Ja validat',
+                    'missatge' => "{$etiquetaAlumne} ja estava validat a «{$esdeveniment->Nom}».",
                 ]);
-
-                $alumne->increment('Puntuacio', 1);
-            });
         }
+
+        DB::transaction(function () use ($matriculacio, $alumne, $escanejador, $punt, $ara): void {
+            $matriculacio->update([
+                'escanejador_id' => $escanejador->id,
+                'Punt_de_control' => $punt,
+                'Data' => $ara->toDateString(),
+                'Hora' => $ara->format('H:i:s'),
+                'Validacio_correcta' => true,
+            ]);
+
+            $alumne->increment('Puntuacio', 1);
+        });
 
         return redirect()
             ->route('escanejador.inici', ['esdeveniment_id' => $esdeveniment->id])
@@ -191,9 +222,7 @@ class EscanejadorController extends Controller
             ->with('resultat_qr', [
                 'correcte' => true,
                 'titol' => 'Correcte',
-                'missatge' => $jaValidat
-                    ? "{$etiquetaAlumne} ja estava verificat a «{$esdeveniment->Nom}»."
-                    : "{$etiquetaAlumne} verificat a «{$esdeveniment->Nom}» (+1 punt).",
+                'missatge' => "{$etiquetaAlumne} verificat a «{$esdeveniment->Nom}» (+1 punt).",
             ]);
     }
 
