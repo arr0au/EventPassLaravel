@@ -42,7 +42,6 @@ class JornadaQrMail extends Mailable
     {
         return new Content(
             view: 'emails.jornada_qr',
-            text: 'emails.jornada_qr_text',
         );
     }
 

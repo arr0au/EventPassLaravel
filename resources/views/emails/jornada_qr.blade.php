@@ -84,7 +84,7 @@
                                     És molt recomanable descarregar la imatge per no dependre de la connexió a la xarxa.
                                 </p>
                                 <p style="text-align:center;margin:18px 0;">
-                                    <img src="{{ $message->embedData($qrPng, 'QR-Jornada-Solidaria.png', 'image/png') }}"
+                                    <img src="{{ $message->embedData($qrPng, 'qr-inline.png', 'image/png') }}"
                                          alt="El teu codi QR personal" width="240" height="240"
                                          style="display:inline-block;width:240px;height:240px;border:1px solid #e1eae4;border-radius:10px;padding:8px;background:#ffffff;">
                                 </p>
