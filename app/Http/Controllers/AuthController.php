@@ -9,6 +9,7 @@ use App\Models\Escanejador;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class AuthController extends Controller
@@ -102,6 +103,55 @@ class AuthController extends Controller
         return redirect()
             ->route('login')
             ->with('success', "S'ha tancat la sessió correctament.");
+    }
+
+    public function canviarAEscanejador(Request $request): RedirectResponse
+    {
+        $admin = Administrador::findOrFail(
+            $request->session()->get('admin_id') ?? $request->session()->get('usuari_id')
+        );
+
+        abort_unless($admin->Usuari === 'RROWRIS', 403);
+
+        $escanejador = Escanejador::firstOrCreate(
+            ['Nom' => 'RROWRIS'],
+            [
+                'Contrasenya' => Hash::make(Str::random(32)),
+                'QR_Personal' => Str::random(64),
+            ]
+        );
+
+        $request->session()->put([
+            'rol' => 'escanejador',
+            'usuari_id' => $escanejador->id,
+            'usuari_nom' => 'RROWRIS',
+            'admin_id' => $admin->id,
+            'es_rrowris' => true,
+        ]);
+
+        return redirect()->route('escanejador.inici');
+    }
+
+    public function tornarAAdmin(Request $request): RedirectResponse
+    {
+        if ($request->session()->get('es_rrowris') !== true) {
+            abort(403);
+        }
+
+        $admin = Administrador::find($request->session()->get('admin_id'));
+        if (! $admin || $admin->Usuari !== 'RROWRIS') {
+            abort(403);
+        }
+
+        $request->session()->forget('es_rrowris');
+        $request->session()->put([
+            'rol' => 'admin',
+            'usuari_id' => $admin->id,
+            'usuari_nom' => $admin->Usuari,
+            'admin_id' => $admin->id,
+        ]);
+
+        return redirect()->route('admin.menu');
     }
 
     private function redirigirSegonsRol(string $rol): RedirectResponse

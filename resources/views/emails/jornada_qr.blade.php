@@ -36,19 +36,29 @@
                                     @if ($teInfo)
                                         <div style="display:inline-block;vertical-align:top;width:100%;max-width:295px;text-align:left;font-size:14px;line-height:1.5;box-sizing:border-box;padding:0 10px 12px 0;">
                                             @if ($actes !== [] || $accesLliure)
-                                                <div style="background-color:#e6f0eb;border-radius:10px;padding:12px 14px;">
+                                                <div style="background-color:{{ $infoCardStyle['bg'] }};border:1px solid {{ $infoCardStyle['border'] }};border-radius:10px;padding:12px 14px;">
                                                     @forelse ($actes as $acte)
                                                         @if (! $loop->first)
-                                                            <hr style="border:none;border-top:1px solid #c5ddd1;margin:8px 0;">
+                                                            <hr style="border:none;border-top:1px solid {{ $infoCardStyle['divider'] }};margin:8px 0;">
                                                         @endif
-                                                        @if (! empty($acte['nom']))
-                                                            <strong>Activitat:</strong> {{ $acte['nom'] }}<br>
-                                                        @endif
-                                                        @if (! empty($acte['data']))
-                                                            <strong>Data:</strong> {{ $acte['data'] }}<br>
-                                                        @endif
-                                                        <strong>Horari:</strong> {{ $acte['horari'] }}<br>
-                                                        <strong>Ubicació:</strong> {{ $acte['ubicacio'] }}
+                                                        @php
+                                                            $liniesActe = [];
+                                                            if (filled($acte['nom'] ?? null)) {
+                                                                $liniesActe[] = ['Activitat', $acte['nom']];
+                                                            }
+                                                            if (filled($acte['ubicacio'] ?? null)) {
+                                                                $liniesActe[] = ['Ubicació', $acte['ubicacio']];
+                                                            }
+                                                            if (filled($acte['data'] ?? null)) {
+                                                                $liniesActe[] = ['Data', $acte['data']];
+                                                            }
+                                                            if (filled($acte['horari'] ?? null)) {
+                                                                $liniesActe[] = ['Horari', $acte['horari']];
+                                                            }
+                                                        @endphp
+                                                        @foreach ($liniesActe as [$etiqueta, $valor])
+                                                            <strong>{{ $etiqueta }}:</strong> {{ $valor }}@if (! $loop->last)<br>@endif
+                                                        @endforeach
                                                     @empty
                                                         @if ($accesLliure)
                                                             <strong>Horari:</strong> Accés lliure<br>

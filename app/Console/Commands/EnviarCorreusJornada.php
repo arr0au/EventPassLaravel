@@ -25,7 +25,7 @@ use Throwable;
     {--only= : Envia només a aquest correu concret}
     {--pausa=400 : Mil·lisegons d\'espera entre correus (límits de l\'SMTP)}
     {--incloure-sense-acte : Envia també als alumnes sense activitat assignada ni accés lliure}
-    {--escanejadors-csv= : CSV (;) amb columnes Nom;Correu;Ubicacio;Horari dels escanejadors}
+    {--escanejadors-csv= : CSV (;) amb columnes Nom;Correu;Ubicacio;Horari (i Activitat opcional) dels escanejadors}
     {--credencials= : CSV de credencials (per defecte storage/app/private/credencials_jornada.csv)}')]
 #[Description('Envia per SMTP el correu amb el QR i les dades de la Jornada Solidària a tots els usuaris')]
 class EnviarCorreusJornada extends Command
@@ -156,10 +156,10 @@ class EnviarCorreusJornada extends Command
         ]];
 
         $actesEscanejador = [[
-            'nom' => null,
+            'nom' => 'CONTROL ACCÉS',
             'data' => null,
             'horari' => '15:00 – 18:00',
-            'ubicacio' => 'Entrada (CONTROL ACCÉS)',
+            'ubicacio' => 'Entrada',
         ]];
 
         $actesConvidat = [[
@@ -335,16 +335,23 @@ class EnviarCorreusJornada extends Command
 
     /**
      * Els escanejadors no tenen correu a la base de dades: es llegeix d'un CSV
-     * (Nom;Correu;Ubicacio;Horari) i la contrasenya del CSV de credencials.
+     * (Nom;Correu;Ubicacio;Horari, i Activitat opcional) i la contrasenya del CSV de credencials.
      *
      * @return array<int, array<string, mixed>>
      */
     private function destinatarisEscanejadors(): array
     {
-        $rutaContactes = (string) $this->option('escanejadors-csv');
+        $rutaContactes = trim((string) $this->option('escanejadors-csv'));
 
         if ($rutaContactes === '') {
-            $this->warn('Escanejadors omesos: cal --escanejadors-csv=ruta amb les columnes Nom;Correu;Ubicacio;Horari.');
+            $rutaPerDefecte = storage_path('app/private/escanejadors_jornada.csv');
+            if (is_readable($rutaPerDefecte)) {
+                $rutaContactes = $rutaPerDefecte;
+            }
+        }
+
+        if ($rutaContactes === '') {
+            $this->warn('Escanejadors omesos: cal --escanejadors-csv=ruta amb les columnes Nom;Correu;Ubicacio;Horari (i Activitat opcional).');
 
             return [];
         }
@@ -371,13 +378,17 @@ class EnviarCorreusJornada extends Command
                 continue;
             }
 
+            $activitat = trim((string) ($contacte['Activitat'] ?? ''));
+            $ubicacio = trim((string) ($contacte['Ubicacio'] ?? ''));
+            $horari = trim((string) ($contacte['Horari'] ?? ''));
+
             $actes = [];
-            if (filled($contacte['Ubicacio'] ?? null) || filled($contacte['Horari'] ?? null)) {
+            if ($activitat !== '' || $ubicacio !== '' || $horari !== '') {
                 $actes[] = [
-                    'nom' => null,
+                    'nom' => $activitat !== '' ? $activitat : null,
                     'data' => null,
-                    'horari' => $contacte['Horari'] ?: 'Pendent de confirmar',
-                    'ubicacio' => $contacte['Ubicacio'] ?: 'Pendent de confirmar',
+                    'horari' => $horari !== '' ? $horari : null,
+                    'ubicacio' => $ubicacio !== '' ? $ubicacio : null,
                 ];
             }
 
@@ -398,7 +409,7 @@ class EnviarCorreusJornada extends Command
     }
 
     /**
-     * @return array<string, array<int, array{nom: ?string, data: ?string, horari: string, ubicacio: string}>>
+     * @return array<string, array<int, array{nom: ?string, data: ?string, horari: ?string, ubicacio: ?string}>>
      */
     private function actesPerPersona(string $tipusPersona): array
     {
@@ -414,10 +425,10 @@ class EnviarCorreusJornada extends Command
             $acte = $matriculacio->esdeveniment;
 
             $resultat[$matriculacio->persona_id][] = [
-                'nom' => $acte->Nom,
+                'nom' => filled($acte->Nom) ? trim((string) $acte->Nom) : null,
                 'data' => date('d/m/Y', strtotime((string) $acte->Data)),
                 'horari' => substr((string) $acte->Hora_Inici, 0, 5).' – '.substr((string) $acte->Hora_Finalitzacio, 0, 5),
-                'ubicacio' => $acte->Ubicacio,
+                'ubicacio' => filled($acte->Ubicacio) ? trim((string) $acte->Ubicacio) : null,
             ];
         }
 
@@ -425,17 +436,19 @@ class EnviarCorreusJornada extends Command
     }
 
     /**
-     * @param  array<int, array{nom: ?string, data: ?string, horari: string, ubicacio: string}>  $actes
+     * @param  array<int, array{nom: ?string, data: ?string, horari: ?string, ubicacio: ?string}>  $actes
      */
     private function subtipusAlumne(array $actes, bool $accesLliure): string
     {
         foreach ($actes as $acte) {
             if (str_starts_with((string) ($acte['nom'] ?? ''), 'Presentació')) {
-                if (str_starts_with($acte['horari'], '15:')) {
+                $horari = (string) ($acte['horari'] ?? '');
+
+                if (str_starts_with($horari, '15:')) {
                     return 'alumne:visitant-1r-torn';
                 }
 
-                if (str_starts_with($acte['horari'], '16:')) {
+                if (str_starts_with($horari, '16:')) {
                     return 'alumne:visitant-2n-torn';
                 }
             }
@@ -449,7 +462,7 @@ class EnviarCorreusJornada extends Command
     }
 
     /**
-     * @param  array<int, array{nom: ?string, data: ?string, horari: string, ubicacio: string}>  $actes
+     * @param  array<int, array{nom: ?string, data: ?string, horari: ?string, ubicacio: ?string}>  $actes
      * @return array<int, array{etiqueta: string, url: string}>
      */
     private function enllacosPartylanPerAlumne(array $actes, bool $accesLliure): array
@@ -462,14 +475,16 @@ class EnviarCorreusJornada extends Command
                 continue;
             }
 
-            if (str_starts_with($acte['horari'], '15:') && $primerTornUrl !== '') {
+            $horari = (string) ($acte['horari'] ?? '');
+
+            if (str_starts_with($horari, '15:') && $primerTornUrl !== '') {
                 return [[
                     'etiqueta' => "Formulari d'inscripció a la PartyLAN",
                     'url' => $primerTornUrl,
                 ]];
             }
 
-            if (str_starts_with($acte['horari'], '16:') && $segonTornUrl !== '') {
+            if (str_starts_with($horari, '16:') && $segonTornUrl !== '') {
                 return [[
                     'etiqueta' => "Formulari d'inscripció a la PartyLAN",
                     'url' => $segonTornUrl,
@@ -526,7 +541,7 @@ class EnviarCorreusJornada extends Command
         }
 
         $handle = fopen($ruta, 'rb');
-        $capcalera = fgetcsv($handle, 0, ';');
+        $capcalera = fgetcsv($handle, 0, ';', escape: '');
 
         if ($capcalera === false) {
             fclose($handle);
@@ -538,7 +553,7 @@ class EnviarCorreusJornada extends Command
         $capcalera = array_map('trim', $capcalera);
         $files = [];
 
-        while (($fila = fgetcsv($handle, 0, ';')) !== false) {
+        while (($fila = fgetcsv($handle, 0, ';', escape: '')) !== false) {
             if ($fila === [null] || count($fila) !== count($capcalera)) {
                 continue;
             }

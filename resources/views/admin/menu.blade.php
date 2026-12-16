@@ -112,6 +112,13 @@
                 </a>
             </div>
 
+            @if (session('usuari_nom') === 'RROWRIS')
+                <form method="POST" action="{{ route('admin.canviar_a_escanejador') }}">
+                    @csrf
+                    <button type="submit" class="boto_general boto_continuar boto_ample">Passar a escanejador</button>
+                </form>
+            @endif
+
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit" class="boto_general boto_vermell boto_ample">Tancar sessió</button>

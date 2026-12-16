@@ -21,17 +21,18 @@ class SeederTest extends TestCase
         $this->seed(DatabaseSeeder::class);
 
         $this->assertSame(1, Administrador::where('Usuari', 'RROWRIS')->count());
-        $this->assertSame(1, Escanejador::where('Nom', 'escanejador')->count());
-        $this->assertSame(1, Escanejador::where('Nom', 'EscanejadorPorta')->count());
-        $this->assertSame(29, Escanejador::count());
+        $this->assertEqualsCanonicalizing(
+            ['RROWRIS', 'Iker Cebrián Álvarez', 'Àlex Jiménez Sánchez'],
+            Escanejador::pluck('Nom')->all(),
+        );
         $this->assertSame(0, Escanejador::whereNull('QR_Personal')->count());
-        $this->assertSame(314, Alumne::count());
-        $this->assertSame(38, Esdeveniment::count());
-        $this->assertSame(265, Matriculacio::count());
+        $this->assertSame(357, Alumne::count());
+        $this->assertSame(60, Esdeveniment::count());
+        $this->assertSame(325, Matriculacio::count());
         $this->assertSame(0, Esdeveniment::whereDoesntHave('matriculacions')->count());
     }
 
-    public function test_seeded_admin_can_authenticate(): void
+    public function test_seeded_admin_can_authenticate_and_rrowris_can_switch_to_escanejador_and_back(): void
     {
         $this->seed(DatabaseSeeder::class);
 
@@ -42,18 +43,15 @@ class SeederTest extends TestCase
 
         $response->assertRedirect(route('admin.menu'));
         $this->assertSame('admin', session('rol'));
-    }
 
-    public function test_seeded_escanejador_can_authenticate(): void
-    {
-        $this->seed(DatabaseSeeder::class);
-
-        $response = $this->post(route('login.post'), [
-            'identificador' => 'escanejador',
-            'password' => '1234',
-        ]);
-
-        $response->assertRedirect(route('escanejador.inici'));
+        $switch = $this->post(route('admin.canviar_a_escanejador'));
+        $switch->assertRedirect(route('escanejador.inici'));
         $this->assertSame('escanejador', session('rol'));
+        $this->assertTrue((bool) session('es_rrowris'));
+
+        $back = $this->post(route('escanejador.tornar_admin'));
+        $back->assertRedirect(route('admin.menu'));
+        $this->assertSame('admin', session('rol'));
+        $this->assertNull(session('es_rrowris'));
     }
 }

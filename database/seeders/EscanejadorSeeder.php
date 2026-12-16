@@ -14,8 +14,11 @@ class EscanejadorSeeder extends Seeder
      */
     public function run(): void
     {
-        $escanejador = Escanejador::firstOrNew(['Nom' => 'escanejador']);
-        $escanejador->Contrasenya = Hash::make('1234');
+        $escanejador = Escanejador::firstOrNew(['Nom' => 'RROWRIS']);
+
+        if (! $escanejador->exists) {
+            $escanejador->Contrasenya = Hash::make(Str::random(32));
+        }
 
         if (! filled($escanejador->QR_Personal)) {
             $escanejador->QR_Personal = Str::random(64);

@@ -19,8 +19,11 @@ class JornadaQrMail extends Mailable
 
     public string $qrCid = 'qr-jornada@eventpass.duckdns.org';
 
+    /** @var array{bg: string, border: string, divider: string} */
+    public array $infoCardStyle;
+
     /**
-     * @param  array<int, array{nom: ?string, data: ?string, horari: string, ubicacio: string}>  $actes
+     * @param  array<int, array{nom: ?string, data: ?string, horari: ?string, ubicacio: ?string}>  $actes
      * @param  array<int, array{etiqueta: string, url: string}>  $partylanEnllacos
      */
     public function __construct(
@@ -34,6 +37,7 @@ class JornadaQrMail extends Mailable
         public ?string $assumpte = null,
     ) {
         $this->loginUrl = (string) config('services.jornada.login_url', 'https://eventpass.duckdns.org/login');
+        $this->infoCardStyle = $this->estilTargetaInfo();
 
         if ($this->qrPng !== null) {
             $qrPng = $this->qrPng;
@@ -71,5 +75,47 @@ class JornadaQrMail extends Mailable
     public function attachments(): array
     {
         return [];
+    }
+
+    /**
+     * @return array{bg: string, border: string, divider: string}
+     */
+    private function estilTargetaInfo(): array
+    {
+        if ($this->accesLliure) {
+            return [
+                'bg' => '#fff3e0',
+                'border' => '#f59e0b',
+                'divider' => '#fcd34d',
+            ];
+        }
+
+        foreach ($this->actes as $acte) {
+            if (! str_starts_with((string) ($acte['nom'] ?? ''), 'Presentació')) {
+                continue;
+            }
+
+            if (str_starts_with((string) ($acte['horari'] ?? ''), '15:')) {
+                return [
+                    'bg' => '#e6f0eb',
+                    'border' => '#4caf81',
+                    'divider' => '#c5ddd1',
+                ];
+            }
+
+            if (str_starts_with((string) ($acte['horari'] ?? ''), '16:')) {
+                return [
+                    'bg' => '#fef9c3',
+                    'border' => '#eab308',
+                    'divider' => '#fde047',
+                ];
+            }
+        }
+
+        return [
+            'bg' => '#eff6ff',
+            'border' => '#60a5fa',
+            'divider' => '#bfdbfe',
+        ];
     }
 }

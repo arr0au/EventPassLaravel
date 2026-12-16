@@ -260,6 +260,13 @@
             </section>
         @endif
 
+        @if (session('es_rrowris') && session('admin_id'))
+            <form method="POST" action="{{ route('escanejador.tornar_admin') }}">
+                @csrf
+                <button type="submit" class="boto_general boto_continuar boto_ample">Tornar a administració</button>
+            </form>
+        @endif
+
         <form method="POST" action="{{ route('logout') }}">
             @csrf
             <button type="submit" class="boto_general boto_vermell boto_ample">Tancar sessió</button>

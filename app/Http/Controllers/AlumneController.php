@@ -43,10 +43,10 @@ class AlumneController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'DNI_NIE' => 'required|string|size:9|unique:alumne,DNI_NIE',
+            'DNI_NIE' => 'required|string|min:6|max:9|unique:alumne,DNI_NIE',
             'Nom' => 'required|string|max:32',
             'Cognom' => 'required|string|max:32',
-            'Correu' => 'required|email|max:128',
+            'Correu' => 'nullable|email|max:128',
             'Contrasenya' => 'required|string|max:128',
             'Invitacions_Disponibles' => 'nullable|integer|min:0|max:4',
             'Puntuacio' => 'nullable|integer|min:0',
@@ -57,7 +57,7 @@ class AlumneController extends Controller
         $alumne->DNI_NIE = $request->DNI_NIE;
         $alumne->Nom = $request->Nom;
         $alumne->Cognom = $request->Cognom;
-        $alumne->Correu = $request->Correu;
+        $alumne->Correu = (string) ($request->Correu ?? '');
         $alumne->Contrasenya = Hash::make($request->Contrasenya);
         $alumne->Invitacions_Disponibles = (int) ($request->input('Invitacions_Disponibles') ?? 4);
         $alumne->Puntuacio = (int) ($request->input('Puntuacio') ?? 0);
@@ -94,10 +94,10 @@ class AlumneController extends Controller
         $alumne = Alumne::findOrFail($id);
 
         $request->validate([
-            'DNI_NIE' => "required|string|size:9|unique:alumne,DNI_NIE,{$alumne->id}",
+            'DNI_NIE' => "required|string|min:6|max:9|unique:alumne,DNI_NIE,{$alumne->id}",
             'Nom' => 'required|string|max:32',
             'Cognom' => 'required|string|max:32',
-            'Correu' => 'required|email|max:128',
+            'Correu' => 'nullable|email|max:128',
             'Contrasenya' => 'nullable|string|max:128',
             'Invitacions_Disponibles' => 'nullable|integer|min:0|max:4',
             'Puntuacio' => 'nullable|integer',
@@ -108,7 +108,7 @@ class AlumneController extends Controller
             'DNI_NIE' => $request->DNI_NIE,
             'Nom' => $request->Nom,
             'Cognom' => $request->Cognom,
-            'Correu' => $request->Correu,
+            'Correu' => (string) ($request->Correu ?? ''),
             'Invitacions_Disponibles' => (int) ($request->input('Invitacions_Disponibles') ?? $alumne->Invitacions_Disponibles),
             'Puntuacio' => (int) ($request->input('Puntuacio') ?? $alumne->Puntuacio),
             'GrupClasse' => $request->filled('GrupClasse') ? trim((string) $request->input('GrupClasse')) : $alumne->GrupClasse,

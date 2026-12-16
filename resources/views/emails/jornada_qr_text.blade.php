@@ -8,14 +8,18 @@ Aquí tens el teu QR personal (obligatori per accedir a la Jornada Solidària 20
 @if ($actes !== [] || $accesLliure)
 
 @forelse ($actes as $acte)
-@if (! empty($acte['nom']))
+@if (filled($acte['nom'] ?? null))
 Activitat: {!! $acte['nom'] !!}
 @endif
-@if (! empty($acte['data']))
+@if (filled($acte['ubicacio'] ?? null))
+Ubicació: {!! $acte['ubicacio'] !!}
+@endif
+@if (filled($acte['data'] ?? null))
 Data: {!! $acte['data'] !!}
 @endif
+@if (filled($acte['horari'] ?? null))
 Horari: {!! $acte['horari'] !!}
-Ubicació: {!! $acte['ubicacio'] !!}
+@endif
 @if (! $loop->last)
 
 @endif
