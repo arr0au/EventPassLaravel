@@ -57,12 +57,20 @@
                 </div>
             @endif
 
+            <input
+                type="search"
+                id="cercador-actes"
+                class="input_general input_text"
+                placeholder="Cerca un acte, ubicació o horari..."
+                autocomplete="off"
+            >
+
             <section class="div_general div_llista">
                 <header>
                     <h3 class="text_fitxa text_indicacio">Actes actius</h3>
-                    <span class="badge comptador_de_indicacio">{{ $esdevenimentsActius->count() }}</span>
+                    <span id="comptador-actes" class="badge comptador_de_indicacio">{{ $esdevenimentsActius->count() }}</span>
                 </header>
-                <ul>
+                <ul id="llista-actes-escanejador">
                     @forelse ($esdevenimentsActius as $acte)
                         @php
                             $totalMatriculats = $acte->matriculacions->count();
@@ -108,6 +116,7 @@
                         <li class="alert_msg">No hi ha actes actius en aquest moment.</li>
                     @endforelse
                 </ul>
+                <p id="sense-resultats-actes" class="alert_msg" aria-live="polite" hidden>No s'han trobat actes.</p>
             </section>
         @else
             @php
@@ -370,7 +379,46 @@
 
     <p class="frase_estrella">Menys esperes. Més moments.</p>
 
-    @if ($esdevenimentSeleccionat)
+    @if (! $esdevenimentSeleccionat)
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                const input = document.getElementById('cercador-actes');
+                const items = document.querySelectorAll('#llista-actes-escanejador > li.objecte_llista');
+                const comptador = document.getElementById('comptador-actes');
+                const senseResultats = document.getElementById('sense-resultats-actes');
+
+                if (!input) return;
+
+                const normalitzar = (text) => text
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .toLowerCase();
+
+                const filtrar = () => {
+                    const terme = normalitzar(input.value.trim());
+                    let visibles = 0;
+
+                    items.forEach((item) => {
+                        const coincideix = normalitzar(item.textContent || '').includes(terme);
+                        item.style.display = coincideix ? '' : 'none';
+                        if (coincideix) {
+                            visibles++;
+                        }
+                    });
+
+                    if (comptador) {
+                        comptador.textContent = String(visibles);
+                    }
+                    if (senseResultats) {
+                        senseResultats.hidden = items.length === 0 || visibles > 0;
+                    }
+                };
+
+                input.addEventListener('input', filtrar);
+                input.addEventListener('search', filtrar);
+            });
+        </script>
+    @else
         <script>
             document.addEventListener('DOMContentLoaded', () => {
                 const btnCamera = document.getElementById('btn-camera');

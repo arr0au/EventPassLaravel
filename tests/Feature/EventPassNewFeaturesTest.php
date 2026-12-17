@@ -370,6 +370,7 @@ class EventPassNewFeaturesTest extends TestCase
 
         $this->get(route('escanejador.inici'))
             ->assertOk()
+            ->assertSee('cercador-actes')
             ->assertDontSee('Tornar a administració');
 
         $this->post(route('escanejador.tornar_admin'))->assertForbidden();
