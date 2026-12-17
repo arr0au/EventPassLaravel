@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Alumne;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ExportController extends Controller
@@ -32,7 +33,13 @@ class ExportController extends Controller
             ->orderBy('Nom')
             ->get();
 
-        $nomFitxer = 'assistencia_alumnes_'.now()->format('Ymd_His').'.csv';
+        if ($classe !== '') {
+            $nomFitxer = 'assistencia_classe_'.Str::slug($classe, '_').'_'.now()->format('Ymd_His').'.csv';
+        } elseif ($esdevenimentId !== null) {
+            $nomFitxer = "assistencia_acte_{$esdevenimentId}_".now()->format('Ymd_His').'.csv';
+        } else {
+            $nomFitxer = 'assistencia_total_alumnes_'.now()->format('Ymd_His').'.csv';
+        }
 
         return $this->streamCsv(
             $nomFitxer,
@@ -47,6 +54,7 @@ class ExportController extends Controller
                 'Ubicacio',
                 'Horari',
                 'Estat_Assistencia',
+                'Retard',
                 'Hora_Validacio',
                 'Punt_de_Control',
                 'Puntuacio',
@@ -71,6 +79,7 @@ class ExportController extends Controller
                             $alumne->Acces_Lliure ? 'Accés lliure (sense assistències)' : 'Sense acte assignat',
                             '—',
                             '—',
+                            '—',
                             $alumne->Puntuacio,
                         ]);
 
@@ -81,6 +90,12 @@ class ExportController extends Controller
                         $acte = $matriculacio->esdeveniment;
                         $horari = $acte && $acte->Hora_Inici && $acte->Hora_Finalitzacio
                             ? substr((string) $acte->Hora_Inici, 0, 5).' - '.substr((string) $acte->Hora_Finalitzacio, 0, 5)
+                            : '—';
+                        $estatAssistencia = $matriculacio->Validacio_correcta
+                            ? ($matriculacio->Retard ? 'Presentat (Retard)' : 'Presentat')
+                            : 'NO PRESENTAT';
+                        $retardText = $matriculacio->Validacio_correcta
+                            ? ($matriculacio->Retard ? 'Sí' : 'No')
                             : '—';
 
                         $this->writeCsvRow($handle, [
@@ -93,7 +108,8 @@ class ExportController extends Controller
                             $acte?->Nom ?? '—',
                             $acte?->Ubicacio ?? '—',
                             $horari,
-                            $matriculacio->Validacio_correcta ? 'Presentat' : 'NO PRESENTAT',
+                            $estatAssistencia,
+                            $retardText,
                             $matriculacio->Hora ? substr((string) $matriculacio->Hora, 0, 5) : '—',
                             $matriculacio->Punt_de_control ?: '—',
                             $alumne->Puntuacio,

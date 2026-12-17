@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Alumne;
 use App\Models\Convidat;
+use App\Models\Escanejador;
 use App\Models\Esdeveniment;
 use App\Models\Matriculacio;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -71,9 +73,43 @@ class AlumneController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Alumne $alumne)
+    public function show(Alumne $alumne): View
     {
-        return redirect()->route('qr.generar', $alumne->DNI_NIE);
+        $alumne->load([
+            'matriculacions' => fn ($query) => $query
+                ->with('esdeveniment')
+                ->orderByDesc('Data')
+                ->orderByDesc('Hora'),
+        ]);
+
+        return view('admin.perfil_alumne', compact('alumne'));
+    }
+
+    public function cercarPerQr(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'codi_qr' => 'required|string|max:256',
+        ]);
+
+        $codi = trim($validated['codi_qr']);
+
+        $alumne = Alumne::where('DNI_NIE', $codi)
+            ->orWhere('QR_Personal', $codi)
+            ->first();
+
+        if ($alumne) {
+            return redirect()->route('alumne.show', $alumne);
+        }
+
+        if (Escanejador::where('QR_Personal', $codi)->orWhere('Nom', $codi)->exists()) {
+            return redirect()
+                ->route('alumne.index')
+                ->withErrors(['codi_qr' => 'Aquest codi QR pertany a un compte amb privilegis i no a un alumne.']);
+        }
+
+        return redirect()
+            ->route('alumne.index')
+            ->withErrors(['codi_qr' => "No s'ha trobat cap alumne amb aquest codi QR."]);
     }
 
     /**

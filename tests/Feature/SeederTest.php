@@ -21,6 +21,7 @@ class SeederTest extends TestCase
         $this->seed(DatabaseSeeder::class);
 
         $this->assertSame(1, Administrador::where('Usuari', 'RROWRIS')->count());
+        $this->assertSame(1, Administrador::where('Usuari', 'profeschupiguaisJS26')->count());
         $this->assertEqualsCanonicalizing(
             ['RROWRIS', 'Iker Cebrián Álvarez', 'Àlex Jiménez Sánchez'],
             Escanejador::pluck('Nom')->all(),
@@ -53,5 +54,20 @@ class SeederTest extends TestCase
         $back->assertRedirect(route('admin.menu'));
         $this->assertSame('admin', session('rol'));
         $this->assertNull(session('es_rrowris'));
+    }
+
+    public function test_seeded_profeschupiguais_admin_can_authenticate_without_rrowris_switch(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $response = $this->post(route('login.post'), [
+            'identificador' => 'profeschupiguaisJS26',
+            'password' => 'eventAssistenciaCONTROL',
+        ]);
+
+        $response->assertRedirect(route('admin.menu'));
+        $this->assertSame('admin', session('rol'));
+
+        $this->post(route('admin.canviar_a_escanejador'))->assertForbidden();
     }
 }

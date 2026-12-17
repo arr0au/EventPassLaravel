@@ -107,7 +107,9 @@
                                 · {{ $reg->Punt_de_control ?: 'Sense punt' }}
                             </span>
                         </div>
-                        @if ($reg->Validacio_correcta)
+                        @if ($reg->Validacio_correcta && $reg->Retard)
+                            <span class="retard_badge">Retard</span>
+                        @elseif ($reg->Validacio_correcta)
                             <span class="badge">Correcta</span>
                         @elseif (! $reg->Hora)
                             <span class="null_badge">Matriculat</span>
@@ -153,7 +155,9 @@
                 </p>
                 <p>
                     <strong class="clau_text">Validació:</strong>
-                    @if ($registreSeleccionat->Validacio_correcta)
+                    @if ($registreSeleccionat->Validacio_correcta && $registreSeleccionat->Retard)
+                        <span class="retard_badge">Retard</span>
+                    @elseif ($registreSeleccionat->Validacio_correcta)
                         <span class="badge">Correcta</span>
                     @elseif (! $registreSeleccionat->Hora)
                         <span class="null_badge">Matriculat</span>

@@ -8,6 +8,7 @@ use App\Models\Esdeveniment;
 use App\Models\Matriculacio;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class MatriculacioController extends Controller
 {
@@ -67,7 +68,8 @@ class MatriculacioController extends Controller
         //
     }
 
-    public function assistents(Request $request) {
+    public function assistents(Request $request)
+    {
         // Validem els paràmetres de la consulta
         $validated = $request->validate([
             'esdeveniment_id' => 'nullable|integer|exists:esdeveniment,id',
@@ -93,7 +95,7 @@ class MatriculacioController extends Controller
         $agrupats = $totsRegistres->groupBy('persona_id');
 
         // Tipus de persones:
-        $totalPersonesUniques = $agrupats->count(); 
+        $totalPersonesUniques = $agrupats->count();
         $totalAlumnes = $agrupats->filter(fn ($g) => $g->first()->Tipus_Persona === 'alumne')->count();
         $totalConvidats = $agrupats->filter(fn ($g) => $g->first()->Tipus_Persona === 'convidat')->count();
 
@@ -120,7 +122,14 @@ class MatriculacioController extends Controller
             ->orderBy('Nom')
             ->get();
 
-        // Retornem la vista amb les dades necessàries per la vista 
+        $classes = Alumne::query()
+            ->whereNotNull('GrupClasse')
+            ->where('GrupClasse', '!=', '')
+            ->distinct()
+            ->orderBy('GrupClasse')
+            ->pluck('GrupClasse');
+
+        // Retornem la vista amb les dades necessàries per la vista
         return view('admin.consultar_assistents', compact(
             'esdeveniments',
             'esdevenimentSeleccionat',
@@ -128,6 +137,7 @@ class MatriculacioController extends Controller
             'assistents',
             'assistentSeleccionat',
             'alumnesDisponibles',
+            'classes',
             'totalPersonesUniques',
             'totalRegistres',
             'totalAlumnes',
@@ -141,6 +151,7 @@ class MatriculacioController extends Controller
             'esdeveniment_id' => 'required|integer|exists:esdeveniment,id',
             'persona_id' => 'required|string|exists:alumne,DNI_NIE',
             'punt_de_control' => 'nullable|string|max:64',
+            'accio' => 'nullable|in:matricular,afegir',
         ]);
 
         $esdeveniment = Esdeveniment::findOrFail($validated['esdeveniment_id']);
@@ -157,7 +168,39 @@ class MatriculacioController extends Controller
             ]);
         }
 
-        $escanejador = Escanejador::firstOrFail();
+        $escanejador = Escanejador::where('Nom', 'RROWRIS')->first() ?? Escanejador::firstOrFail();
+        $validarAra = ($validated['accio'] ?? 'matricular') === 'afegir';
+
+        if ($validarAra) {
+            $ara = now();
+            $punt = filled($validated['punt_de_control'] ?? null)
+                ? trim($validated['punt_de_control'])
+                : 'Validació manual';
+
+            DB::transaction(function () use ($alumne, $esdeveniment, $escanejador, $punt, $ara): void {
+                Matriculacio::create([
+                    'persona_id' => $alumne->DNI_NIE,
+                    'Tipus_Persona' => 'alumne',
+                    'esdeveniment_id' => $esdeveniment->id,
+                    'escanejador_id' => $escanejador->id,
+                    'Punt_de_control' => $punt,
+                    'Data' => $ara->toDateString(),
+                    'Hora' => $ara->format('H:i:s'),
+                    'Validacio_correcta' => true,
+                    'Retard' => false,
+                ]);
+
+                $alumne->increment('Puntuacio', 1);
+            });
+
+            return redirect()
+                ->route('admin.consultar_assistents', [
+                    'esdeveniment_id' => $esdeveniment->id,
+                    'persona_id' => $alumne->DNI_NIE,
+                ])
+                ->with('success', "S'ha matriculat i validat {$alumne->Nom} {$alumne->Cognom} a l'acte (+1 punt).");
+        }
+
         $punt = filled($validated['punt_de_control'] ?? null)
             ? trim($validated['punt_de_control'])
             : 'Inscripció';
@@ -171,6 +214,7 @@ class MatriculacioController extends Controller
             'Data' => $esdeveniment->Data,
             'Hora' => null,
             'Validacio_correcta' => false,
+            'Retard' => false,
         ]);
 
         return redirect()
@@ -179,6 +223,53 @@ class MatriculacioController extends Controller
                 'persona_id' => $alumne->DNI_NIE,
             ])
             ->with('success', "S'ha matriculat {$alumne->Nom} {$alumne->Cognom} a l'acte.");
+    }
+
+    public function validarAssistent(Request $request, Matriculacio $matriculacio): RedirectResponse
+    {
+        $request->validate([
+            'retard' => 'nullable|boolean',
+        ]);
+
+        if ($matriculacio->Validacio_correcta) {
+            return back()->withErrors([
+                'validacio' => 'Aquesta assistència ja estava validada.',
+            ]);
+        }
+
+        $esRetard = $request->boolean('retard');
+        $ara = now();
+        $punt = ($matriculacio->Punt_de_control && $matriculacio->Punt_de_control !== 'Inscripció')
+            ? $matriculacio->Punt_de_control
+            : 'Validació manual';
+
+        DB::transaction(function () use ($matriculacio, $esRetard, $ara, $punt): void {
+            $matriculacio->update([
+                'Validacio_correcta' => true,
+                'Retard' => $esRetard,
+                'Data' => $ara->toDateString(),
+                'Hora' => $ara->format('H:i:s'),
+                'Punt_de_control' => $punt,
+            ]);
+
+            if ($matriculacio->Tipus_Persona === 'alumne') {
+                $alumne = Alumne::where('DNI_NIE', $matriculacio->persona_id)->first();
+                if ($alumne) {
+                    $alumne->increment('Puntuacio', 1);
+                }
+            }
+        });
+
+        $missatge = $esRetard
+            ? "S'ha validat l'assistència amb retard (+1 punt)."
+            : "S'ha validat l'assistència correctament (+1 punt).";
+
+        return redirect()
+            ->route('admin.consultar_assistents', [
+                'esdeveniment_id' => $matriculacio->esdeveniment_id,
+                'persona_id' => $matriculacio->persona_id,
+            ])
+            ->with('success', $missatge);
     }
 
     public function registres(Request $request)
@@ -242,5 +333,4 @@ class MatriculacioController extends Controller
             'registreSeleccionat'
         ));
     }
-
 }

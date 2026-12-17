@@ -40,6 +40,8 @@ Route::middleware('rol:admin')->group(function () {
         Route::post('/admin/canviar-a-escanejador', [AuthController::class, 'canviarAEscanejador'])->name('canviar_a_escanejador');
         Route::get('/consultar_assistents', [MatriculacioController::class, 'assistents'])->name('consultar_assistents');
         Route::post('/consultar_assistents', [MatriculacioController::class, 'afegirAssistent'])->name('consultar_assistents.store');
+        Route::post('/consultar_assistents/{matriculacio}/validar', [MatriculacioController::class, 'validarAssistent'])->name('consultar_assistents.validar');
+        Route::post('/alumne/cercar-qr', [AlumneController::class, 'cercarPerQr'])->name('alumne.cercar_qr');
         Route::get('/gestio_punts', [PuntControlController::class, 'index'])->name('gestio_punts');
         Route::put('/gestio_punts', [PuntControlController::class, 'update'])->name('gestio_punts.update');
         Route::post('/gestio_punts', [PuntControlController::class, 'store'])->name('gestio_punts.store');

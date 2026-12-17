@@ -18,6 +18,9 @@
     </header>
 
     <main>
+        @php
+            $esRrowris = session('es_rrowris') === true || $escanejador->Nom === 'RROWRIS';
+        @endphp
         <header>
             <span class="permisionspacetext">ESPAI D'ESCANEJADOR · {{ $escanejador->Nom }}</span>
             @if ($esdevenimentSeleccionat)
@@ -33,15 +36,20 @@
             @if (session('resultat_qr'))
                 @php
                     $res = session('resultat_qr');
-                    $esAccesLliure = ($res['tipus'] ?? null) === 'acces_lliure';
+                    $tipusRes = $res['tipus'] ?? null;
+                    $esAccesLliure = $tipusRes === 'acces_lliure';
+                    $esRetard = $tipusRes === 'retard';
+                    $alertClass = $esRetard ? 'retard_alert' : ($esAccesLliure ? 'acces_lliure_alert' : ($res['correcte'] ? 'alert_msg' : 'error_alert'));
+                    $badgeClass = $esRetard ? 'retard_badge' : ($esAccesLliure ? 'acces_lliure_badge' : ($res['correcte'] ? 'badge' : 'error_badge'));
+                    $borderColor = $esRetard ? '#f59e0b' : ($esAccesLliure ? '#3b82f6' : ($res['correcte'] ? '#236b4e' : '#a93b33'));
                 @endphp
                 <div
-                    class="{{ $esAccesLliure ? 'acces_lliure_alert' : ($res['correcte'] ? 'alert_msg' : 'error_alert') }}"
+                    class="{{ $alertClass }}"
                     role="status"
-                    style="border-width: 2px; border-color: {{ $esAccesLliure ? '#3b82f6' : ($res['correcte'] ? '#236b4e' : '#a93b33') }};"
+                    style="border-width: 2px; border-color: {{ $borderColor }};"
                 >
                     <p style="margin: 0 0 6px;">
-                        <span class="{{ $esAccesLliure ? 'acces_lliure_badge' : ($res['correcte'] ? 'badge' : 'error_badge') }}" style="font-size: 0.95rem;">
+                        <span class="{{ $badgeClass }}" style="font-size: 0.95rem;">
                             {{ $res['titol'] }}
                         </span>
                     </p>
@@ -132,15 +140,20 @@
             @if (session('resultat_qr'))
                 @php
                     $res = session('resultat_qr');
-                    $esAccesLliure = ($res['tipus'] ?? null) === 'acces_lliure';
+                    $tipusRes = $res['tipus'] ?? null;
+                    $esAccesLliure = $tipusRes === 'acces_lliure';
+                    $esRetard = $tipusRes === 'retard';
+                    $alertClass = $esRetard ? 'retard_alert' : ($esAccesLliure ? 'acces_lliure_alert' : ($res['correcte'] ? 'alert_msg' : 'error_alert'));
+                    $badgeClass = $esRetard ? 'retard_badge' : ($esAccesLliure ? 'acces_lliure_badge' : ($res['correcte'] ? 'badge' : 'error_badge'));
+                    $borderColor = $esRetard ? '#f59e0b' : ($esAccesLliure ? '#3b82f6' : ($res['correcte'] ? '#236b4e' : '#a93b33'));
                 @endphp
                 <div
-                    class="{{ $esAccesLliure ? 'acces_lliure_alert' : ($res['correcte'] ? 'alert_msg' : 'error_alert') }}"
+                    class="{{ $alertClass }}"
                     role="status"
-                    style="border-width: 2px; border-color: {{ $esAccesLliure ? '#3b82f6' : ($res['correcte'] ? '#236b4e' : '#a93b33') }};"
+                    style="border-width: 2px; border-color: {{ $borderColor }};"
                 >
                     <p style="margin: 0 0 6px;">
-                        <span class="{{ $esAccesLliure ? 'acces_lliure_badge' : ($res['correcte'] ? 'badge' : 'error_badge') }}" style="font-size: 0.95rem;">
+                        <span class="{{ $badgeClass }}" style="font-size: 0.95rem;">
                             {{ $res['titol'] }}
                         </span>
                     </p>
@@ -164,6 +177,7 @@
                 <form id="qr-form" class="div_formulari" method="POST" action="{{ route('escanejador.validar') }}">
                     @csrf
                     <input type="hidden" name="esdeveniment_id" value="{{ $esdevenimentSeleccionat->id }}">
+                    <input type="hidden" id="retard-input" name="retard" value="0">
 
                     <label class="label_text" for="punt_de_control">Punt de control</label>
                     <input
@@ -175,13 +189,33 @@
                         maxlength="64"
                     >
 
-                    <button type="button" id="btn-camera" class="boto_general boto_importar boto_ample">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
-                            <circle cx="12" cy="13" r="3" />
-                        </svg>
-                        <span id="btn-camera-text">Obrir càmera per llegir QR</span>
-                    </button>
+                    @if ($esRrowris)
+                        <div class="accions_fila">
+                            <button type="button" id="btn-camera" class="boto_general boto_importar">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+                                    <circle cx="12" cy="13" r="3" />
+                                </svg>
+                                <span id="btn-camera-text">Obrir càmera</span>
+                            </button>
+                            <button type="button" id="btn-camera-retard" class="boto_general boto_retard">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="10" />
+                                    <polyline points="12 6 12 12 16 14" />
+                                </svg>
+                                <span id="btn-camera-retard-text">Escanejar retard</span>
+                            </button>
+                        </div>
+                        <p id="mode-retard-avis" class="retard_alert" hidden>Mode escaneig de retard actiu: el QR escanejat es validarà marcat com a retard.</p>
+                    @else
+                        <button type="button" id="btn-camera" class="boto_general boto_importar boto_ample">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+                                <circle cx="12" cy="13" r="3" />
+                            </svg>
+                            <span id="btn-camera-text">Obrir càmera per llegir QR</span>
+                        </button>
+                    @endif
                     <div id="qr-reader" style="width: 100%;" hidden></div>
                     <p id="camera-error" class="error_alert" hidden></p>
 
@@ -197,7 +231,14 @@
                         required
                     >
 
-                    <button type="submit" class="boto_general boto_continuar boto_ample">Verificar QR</button>
+                    @if ($esRrowris)
+                        <div class="accions_fila">
+                            <button type="submit" id="btn-verificar-normal" class="boto_general boto_continuar" onclick="document.getElementById('retard-input').value = '0';">Verificar QR</button>
+                            <button type="submit" id="btn-verificar-retard" class="boto_general boto_retard" onclick="document.getElementById('retard-input').value = '1';">Verificar retard</button>
+                        </div>
+                    @else
+                        <button type="submit" class="boto_general boto_continuar boto_ample">Verificar QR</button>
+                    @endif
                 </form>
             </section>
 
@@ -215,7 +256,11 @@
                             $horaValidacio = $reg->Hora ? substr($reg->Hora, 0, 5) : '';
                             $puntControl = $reg->Hora ? ($reg->Punt_de_control ?: 'Sense punt') : '';
 
-                            if ($reg->Validacio_correcta) {
+                            if ($reg->Validacio_correcta && $reg->Retard) {
+                                $estatBadge = 'Retard';
+                                $estatText = 'Validat amb retard';
+                                $estatClasse = 'retard_badge';
+                            } elseif ($reg->Validacio_correcta) {
                                 $estatBadge = 'Correcta';
                                 $estatText = 'Validat';
                                 $estatClasse = 'badge';
@@ -330,14 +375,20 @@
             document.addEventListener('DOMContentLoaded', () => {
                 const btnCamera = document.getElementById('btn-camera');
                 const btnCameraText = document.getElementById('btn-camera-text');
+                const btnCameraRetard = document.getElementById('btn-camera-retard');
+                const btnCameraRetardText = document.getElementById('btn-camera-retard-text');
+                const modeRetardAvis = document.getElementById('mode-retard-avis');
+                const retardInput = document.getElementById('retard-input');
                 const readerEl = document.getElementById('qr-reader');
                 const cameraErrorEl = document.getElementById('camera-error');
                 const codiInput = document.getElementById('codi_qr');
                 const qrForm = document.getElementById('qr-form');
+                const textBtnCameraOriginal = btnCameraText ? btnCameraText.textContent : 'Obrir càmera';
 
                 if (btnCamera && readerEl && codiInput && qrForm) {
                     let scanner = null;
                     let active = false;
+                    let modeRetardActiu = false;
 
                     const stopCamera = async () => {
                         if (scanner && active) {
@@ -347,19 +398,32 @@
                             } catch (_) {}
                         }
                         active = false;
+                        modeRetardActiu = false;
                         readerEl.hidden = true;
-                        (btnCameraText || btnCamera).textContent = 'Obrir càmera per llegir QR';
+                        if (modeRetardAvis) {
+                            modeRetardAvis.hidden = true;
+                        }
+                        if (btnCameraText) {
+                            btnCameraText.textContent = textBtnCameraOriginal;
+                        }
+                        if (btnCameraRetardText) {
+                            btnCameraRetardText.textContent = 'Escanejar retard';
+                        }
                     };
 
-                    btnCamera.addEventListener('click', async () => {
+                    const iniciarCamera = async (ambRetard) => {
                         if (cameraErrorEl) {
                             cameraErrorEl.hidden = true;
                             cameraErrorEl.textContent = '';
                         }
 
-                        if (active) {
+                        if (active && modeRetardActiu === ambRetard) {
                             await stopCamera();
                             return;
+                        }
+
+                        if (active) {
+                            await stopCamera();
                         }
 
                         if (typeof Html5Qrcode === 'undefined') {
@@ -374,13 +438,28 @@
                             readerEl.hidden = false;
                             scanner = new Html5Qrcode('qr-reader');
                             active = true;
-                            (btnCameraText || btnCamera).textContent = 'Tancar càmera';
+                            modeRetardActiu = ambRetard;
+
+                            if (retardInput) {
+                                retardInput.value = ambRetard ? '1' : '0';
+                            }
+                            if (modeRetardAvis) {
+                                modeRetardAvis.hidden = !ambRetard;
+                            }
+                            if (ambRetard && btnCameraRetardText) {
+                                btnCameraRetardText.textContent = 'Tancar càmera retard';
+                            } else if (btnCameraText) {
+                                btnCameraText.textContent = 'Tancar càmera';
+                            }
 
                             await scanner.start(
                                 { facingMode: 'environment' },
                                 { fps: 10, qrbox: { width: 220, height: 220 } },
                                 async (decodedText) => {
                                     codiInput.value = decodedText.trim();
+                                    if (retardInput) {
+                                        retardInput.value = modeRetardActiu ? '1' : '0';
+                                    }
                                     await stopCamera();
                                     qrForm.submit();
                                 },
@@ -393,7 +472,13 @@
                                 cameraErrorEl.hidden = false;
                             }
                         }
-                    });
+                    };
+
+                    btnCamera.addEventListener('click', () => iniciarCamera(false));
+
+                    if (btnCameraRetard) {
+                        btnCameraRetard.addEventListener('click', () => iniciarCamera(true));
+                    }
                 }
 
                 const modalAlumne = document.getElementById('modal-alumne');

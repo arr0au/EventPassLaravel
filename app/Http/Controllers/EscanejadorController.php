@@ -50,9 +50,12 @@ class EscanejadorController extends Controller
             'codi_qr' => 'required|string|max:256',
             'esdeveniment_id' => 'required|integer|exists:esdeveniment,id',
             'punt_de_control' => 'nullable|string|max:64',
+            'retard' => 'nullable|boolean',
         ]);
 
         $escanejador = Escanejador::findOrFail($request->session()->get('usuari_id'));
+        $esRrowris = $request->session()->get('es_rrowris') === true || $escanejador->Nom === 'RROWRIS';
+        $esRetard = $esRrowris && $request->boolean('retard');
         $esdeveniment = Esdeveniment::findOrFail($validated['esdeveniment_id']);
 
         if (! $esdeveniment->Estat) {
@@ -148,13 +151,14 @@ class EscanejadorController extends Controller
                     ]);
             }
 
-            DB::transaction(function () use ($matriculacio, $alumne, $esdeveniment, $escanejador, $punt, $ara): void {
+            DB::transaction(function () use ($matriculacio, $alumne, $esdeveniment, $escanejador, $punt, $ara, $esRetard): void {
                 $dades = [
                     'escanejador_id' => $escanejador->id,
                     'Punt_de_control' => $punt,
                     'Data' => $ara->toDateString(),
                     'Hora' => $ara->format('H:i:s'),
                     'Validacio_correcta' => true,
+                    'Retard' => $esRetard,
                 ];
 
                 if (! $matriculacio) {
@@ -174,12 +178,19 @@ class EscanejadorController extends Controller
             return redirect()
                 ->route('escanejador.inici', ['esdeveniment_id' => $esdeveniment->id])
                 ->withInput($request->only(['punt_de_control']))
-                ->with('resultat_qr', [
-                    'correcte' => true,
-                    'tipus' => 'acces_lliure',
-                    'titol' => 'Accés lliure',
-                    'missatge' => "{$etiquetaAlumne} té accés lliure a «{$esdeveniment->Nom}» (+1 punt).",
-                ]);
+                ->with('resultat_qr', $esRetard
+                    ? [
+                        'correcte' => true,
+                        'tipus' => 'retard',
+                        'titol' => 'Retard',
+                        'missatge' => "{$etiquetaAlumne} verificat amb retard (Accés lliure) a «{$esdeveniment->Nom}» (+1 punt).",
+                    ]
+                    : [
+                        'correcte' => true,
+                        'tipus' => 'acces_lliure',
+                        'titol' => 'Accés lliure',
+                        'missatge' => "{$etiquetaAlumne} té accés lliure a «{$esdeveniment->Nom}» (+1 punt).",
+                    ]);
         }
 
         if (! $matriculacio) {
@@ -204,13 +215,14 @@ class EscanejadorController extends Controller
                 ]);
         }
 
-        DB::transaction(function () use ($matriculacio, $alumne, $escanejador, $punt, $ara): void {
+        DB::transaction(function () use ($matriculacio, $alumne, $escanejador, $punt, $ara, $esRetard): void {
             $matriculacio->update([
                 'escanejador_id' => $escanejador->id,
                 'Punt_de_control' => $punt,
                 'Data' => $ara->toDateString(),
                 'Hora' => $ara->format('H:i:s'),
                 'Validacio_correcta' => true,
+                'Retard' => $esRetard,
             ]);
 
             $alumne->increment('Puntuacio', 1);
@@ -219,11 +231,18 @@ class EscanejadorController extends Controller
         return redirect()
             ->route('escanejador.inici', ['esdeveniment_id' => $esdeveniment->id])
             ->withInput($request->only(['punt_de_control']))
-            ->with('resultat_qr', [
-                'correcte' => true,
-                'titol' => 'Correcte',
-                'missatge' => "{$etiquetaAlumne} verificat a «{$esdeveniment->Nom}» (+1 punt).",
-            ]);
+            ->with('resultat_qr', $esRetard
+                ? [
+                    'correcte' => true,
+                    'tipus' => 'retard',
+                    'titol' => 'Retard',
+                    'missatge' => "{$etiquetaAlumne} verificat amb retard a «{$esdeveniment->Nom}» (+1 punt).",
+                ]
+                : [
+                    'correcte' => true,
+                    'titol' => 'Correcte',
+                    'missatge' => "{$etiquetaAlumne} verificat a «{$esdeveniment->Nom}» (+1 punt).",
+                ]);
     }
 
     /**

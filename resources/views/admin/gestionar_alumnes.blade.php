@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EventPass - Tots els alumnes</title>
     <link href="{{ asset('css/estilos.css') }}" rel="stylesheet">
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
     <style>
         mark.cerca-highlight {
             background-color: #fde047;
@@ -41,16 +42,39 @@
             <p class="alert_msg">{{ session('success') }}</p>
         @endif
 
+        @if ($errors->any())
+            <div class="error_alert">
+                @foreach ($errors->all() as $error)
+                    <p>{{ $error }}</p>
+                @endforeach
+            </div>
+        @endif
+
         <input type="search" id="cercador" class="input_general input_text" placeholder="Cerca un alumne...">
-        <a href="{{ route('alumne.create') }}" class="boto_general boto_continuar boto_ample">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                <circle cx="9" cy="7" r="4" />
-                <line x1="19" y1="8" x2="19" y2="14" />
-                <line x1="22" y1="11" x2="16" y2="11" />
-            </svg>
-            <span>Crear un alumne</span>
-        </a>
+        <div class="accions_fila">
+            <a href="{{ route('alumne.create') }}" class="boto_general boto_continuar">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <line x1="19" y1="8" x2="19" y2="14" />
+                    <line x1="22" y1="11" x2="16" y2="11" />
+                </svg>
+                <span>Crear un alumne</span>
+            </a>
+            <button type="button" id="btn-obrir-escaner" class="boto_general boto_importar">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+                    <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+                    <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+                    <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+                    <rect x="7" y="7" width="4" height="4" />
+                    <rect x="13" y="7" width="4" height="4" />
+                    <rect x="7" y="13" width="4" height="4" />
+                    <path d="M13 13h4v4h-4z" />
+                </svg>
+                <span>Escanejar QR</span>
+            </button>
+        </div>
         <section class="div_general div_llista" aria-labelledby="titol-cercador">
             <header>
                 <h3 id="titol-cercador" class="text_fitxa text_indicacio">Alumnes</h3>
@@ -68,7 +92,8 @@
     data-grup="{{ $alumne->GrupClasse }}"
     data-invitacions="{{ $alumne->Invitacions_Disponibles }}"
     data-acces-lliure="{{ $alumne->Acces_Lliure ? 'Sí' : 'No' }}"
-    data-qr="{{ $alumne->QR_Personal }}">
+    data-qr="{{ $alumne->QR_Personal }}"
+    data-perfil-url="{{ route('alumne.show', $alumne) }}">
     <div class="llista_info">
         <strong>{{ $alumne->Nom }} {{ $alumne->Cognom }}</strong>
         <span class="llista_subtext">{{ $alumne->DNI_NIE }} · {{ $alumne->GrupClasse }} · {{ $alumne->Puntuacio }} {{ $alumne->Puntuacio === 1 ? 'punt' : 'punts' }}</span>
@@ -129,8 +154,41 @@
             <div id="fitxa-qr-contenidor" class="qr_contenidor" hidden>
                 <img id="fitxa-qr-img" src="" alt="Codi QR de l'alumne" class="qr_imatge" width="220" height="220">
             </div>
+            <a id="fitxa-perfil-link" href="#" class="boto_general boto_continuar boto_ample" hidden>Veure perfil complet</a>
         </section>
     </main>
+
+    <div
+        id="modal-escaner-alumne"
+        class="modal_fons"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-escaner-titol"
+        hidden
+    >
+        <div class="modal_targeta">
+            <div class="modal_capcalera">
+                <h3 id="modal-escaner-titol" class="text_fitxa">Escanejar QR d'alumne</h3>
+                <button type="button" id="modal-escaner-tancar" class="boto_general boto_icona" aria-label="Tancar">&times;</button>
+            </div>
+            <div id="qr-reader-alumne" hidden></div>
+            <p id="camera-error-alumne" class="error_alert" hidden></p>
+            <form id="qr-alumne-form" class="div_formulari" method="POST" action="{{ route('admin.alumne.cercar_qr') }}">
+                @csrf
+                <label class="label_text" for="codi_qr_alumne">Codi QR o DNI/NIE</label>
+                <input
+                    id="codi_qr_alumne"
+                    type="text"
+                    name="codi_qr"
+                    class="input_general input_text"
+                    placeholder="Escaneja o introdueix el codi QR"
+                    autocomplete="off"
+                    required
+                >
+                <button type="submit" class="boto_general boto_continuar boto_ample">Anar al perfil</button>
+            </form>
+        </div>
+    </div>
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -149,6 +207,7 @@
             const fitxaQr = document.getElementById('fitxa-qr');
             const fitxaQrContenidor = document.getElementById('fitxa-qr-contenidor');
             const fitxaQrImg = document.getElementById('fitxa-qr-img');
+            const fitxaPerfilLink = document.getElementById('fitxa-perfil-link');
 
             const seleccionarItem = (item) => {
                 if (!item || !fitxaNom) return;
@@ -162,6 +221,7 @@
                 const puntuacio = item.dataset.puntuacio ?? '0';
                 const invitacions = item.dataset.invitacions ?? '0';
                 const dni = item.dataset.dni || '';
+                const perfilUrl = item.dataset.perfilUrl || '';
                 fitxaNom.textContent = (item.dataset.nomComplet || '').trim() || '—';
                 fitxaDni.textContent = dni || '—';
                 fitxaGrup.textContent = item.dataset.grup || '—';
@@ -181,6 +241,15 @@
                     } else {
                         fitxaQrImg.removeAttribute('src');
                         fitxaQrContenidor.hidden = true;
+                    }
+                }
+                if (fitxaPerfilLink) {
+                    if (perfilUrl) {
+                        fitxaPerfilLink.href = perfilUrl;
+                        fitxaPerfilLink.hidden = false;
+                    } else {
+                        fitxaPerfilLink.removeAttribute('href');
+                        fitxaPerfilLink.hidden = true;
                     }
                 }
             };
@@ -271,6 +340,102 @@
 
             input.addEventListener('input', filtrar);
             input.addEventListener('search', filtrar);
+
+            const btnObrirEscaner = document.getElementById('btn-obrir-escaner');
+            const modalEscaner = document.getElementById('modal-escaner-alumne');
+            const btnTancarEscaner = document.getElementById('modal-escaner-tancar');
+            const readerAlumne = document.getElementById('qr-reader-alumne');
+            const cameraErrorAlumne = document.getElementById('camera-error-alumne');
+            const qrAlumneForm = document.getElementById('qr-alumne-form');
+            const codiQrAlumneInput = document.getElementById('codi_qr_alumne');
+            let scannerAlumne = null;
+            let scannerAlumneActiu = false;
+
+            const stopScannerAlumne = async () => {
+                if (scannerAlumne && scannerAlumneActiu) {
+                    try {
+                        await scannerAlumne.stop();
+                        await scannerAlumne.clear();
+                    } catch (_) {}
+                }
+                scannerAlumneActiu = false;
+                if (readerAlumne) {
+                    readerAlumne.hidden = true;
+                }
+            };
+
+            const tancarModalEscaner = async () => {
+                await stopScannerAlumne();
+                if (modalEscaner) {
+                    modalEscaner.hidden = true;
+                }
+            };
+
+            const obrirModalEscaner = async () => {
+                if (!modalEscaner) return;
+                modalEscaner.hidden = false;
+                if (cameraErrorAlumne) {
+                    cameraErrorAlumne.hidden = true;
+                    cameraErrorAlumne.textContent = '';
+                }
+                if (codiQrAlumneInput) {
+                    codiQrAlumneInput.focus();
+                }
+
+                if (typeof Html5Qrcode === 'undefined' || !readerAlumne) {
+                    if (cameraErrorAlumne) {
+                        cameraErrorAlumne.textContent = 'No s\'ha pogut carregar la càmera. Pots introduir el codi manualment.';
+                        cameraErrorAlumne.hidden = false;
+                    }
+                    return;
+                }
+
+                try {
+                    readerAlumne.hidden = false;
+                    scannerAlumne = new Html5Qrcode('qr-reader-alumne');
+                    scannerAlumneActiu = true;
+
+                    await scannerAlumne.start(
+                        { facingMode: 'environment' },
+                        { fps: 10, qrbox: { width: 220, height: 220 } },
+                        async (decodedText) => {
+                            if (codiQrAlumneInput) {
+                                codiQrAlumneInput.value = decodedText.trim();
+                            }
+                            await stopScannerAlumne();
+                            if (qrAlumneForm) {
+                                qrAlumneForm.submit();
+                            }
+                        },
+                        () => {}
+                    );
+                } catch (_) {
+                    await stopScannerAlumne();
+                    if (cameraErrorAlumne) {
+                        cameraErrorAlumne.textContent = 'No s\'ha pogut accedir a la càmera. Pots introduir el codi manualment.';
+                        cameraErrorAlumne.hidden = false;
+                    }
+                }
+            };
+
+            if (btnObrirEscaner) {
+                btnObrirEscaner.addEventListener('click', obrirModalEscaner);
+            }
+            if (btnTancarEscaner) {
+                btnTancarEscaner.addEventListener('click', tancarModalEscaner);
+            }
+            if (modalEscaner) {
+                modalEscaner.addEventListener('click', (event) => {
+                    if (event.target === modalEscaner) {
+                        tancarModalEscaner();
+                    }
+                });
+            }
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape' && modalEscaner && !modalEscaner.hidden) {
+                    tancarModalEscaner();
+                }
+            });
         });
     </script>
 </body>

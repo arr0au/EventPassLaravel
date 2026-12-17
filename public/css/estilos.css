@@ -248,6 +248,19 @@ form button[type="submit"].boto_vermell:hover {
     gap: 8px;
 }
 
+.boto_retard,
+form button[type="submit"].boto_retard {
+    background-color: #fef3c7;
+    color: #92400e;
+    border-color: #f59e0b;
+}
+
+.boto_retard:hover,
+form button[type="submit"].boto_retard:hover {
+    background-color: #fde68a;
+    border-color: #d97706;
+}
+
 .boto_esperant,
 button:disabled {
     background-color: var(--bg-badge-null);
@@ -831,6 +844,31 @@ progress::-moz-progress-bar {
     color: #1d4ed8;
 }
 
+.retard_alert {
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    font-size: 0.86rem;
+    font-weight: 500;
+    line-height: 1.4;
+    background-color: #fffbeb;
+    color: #92400e;
+    border: 2px solid #f59e0b;
+}
+
+.retard_badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
 /* Navegació petita / Pestanyes de filtre (nav_petit) */
 .nav_petit,
 main > nav {
@@ -994,8 +1032,41 @@ body > p:last-of-type {
     margin-top: 4px;
 }
 
-.accions_fila > button {
+.accions_fila > button,
+.accions_fila > a,
+.accions_fila > form {
     flex: 1;
+}
+
+.accions_fila > form {
+    margin: 0;
+}
+
+.accions_fila > form > button {
+    width: 100%;
+}
+
+.exportar_classe_form {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+}
+
+.exportar_classe_form select {
+    flex: 1;
+    min-width: 0;
+}
+
+.exportar_classe_form button {
+    flex-shrink: 0;
+}
+
+#qr-reader,
+#qr-reader-alumne {
+    width: 100%;
+    overflow: hidden;
+    border-radius: var(--radius-md);
 }
 
 /* Estadístiques */
@@ -1335,6 +1406,19 @@ body > p:last-of-type {
     }
 
     .escanejador_acte_accions .boto_escanejar {
+        width: 100%;
+    }
+
+    .accions_fila,
+    .exportar_classe_form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .accions_fila > button,
+    .accions_fila > a,
+    .accions_fila > form,
+    .exportar_classe_form button {
         width: 100%;
     }
 }

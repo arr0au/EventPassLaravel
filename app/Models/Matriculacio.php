@@ -18,10 +18,12 @@ class Matriculacio extends Model
         'Data',
         'Hora',
         'Validacio_correcta',
+        'Retard',
     ];
 
     protected $casts = [
         'Validacio_correcta' => 'boolean',
+        'Retard' => 'boolean',
     ];
 
     protected $table = 'matriculacio';
