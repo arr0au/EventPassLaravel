@@ -28,9 +28,14 @@ class SeederTest extends TestCase
         );
         $this->assertSame(0, Escanejador::whereNull('QR_Personal')->count());
         $this->assertSame(357, Alumne::count());
-        $this->assertSame(60, Esdeveniment::count());
-        $this->assertSame(325, Matriculacio::count());
+        $this->assertSame(61, Esdeveniment::count());
+        $this->assertSame(682, Matriculacio::count());
         $this->assertSame(0, Esdeveniment::whereDoesntHave('matriculacions')->count());
+
+        $entrada = Esdeveniment::where('Nom', 'Entrada')->first();
+        $this->assertNotNull($entrada);
+        $this->assertSame(357, $entrada->matriculacions()->count());
+        $this->assertSame(0, $entrada->matriculacions()->whereNotIn('Tipus_Persona', ['alumne', 'convidat'])->count());
     }
 
     public function test_seeded_admin_can_authenticate_and_rrowris_can_switch_to_escanejador_and_back(): void
