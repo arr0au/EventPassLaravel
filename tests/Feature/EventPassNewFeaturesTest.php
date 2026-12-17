@@ -357,4 +357,87 @@ class EventPassNewFeaturesTest extends TestCase
         $this->assertStringContainsString('77777777G', $classeCsv);
         $this->assertStringNotContainsString('88888888H', $classeCsv);
     }
+
+    public function test_regular_escanejador_and_regular_admin_cannot_use_dual_mode_switch(): void
+    {
+        $escanejador = Escanejador::create(['Nom' => 'Control Porta', 'Contrasenya' => Hash::make('secret')]);
+
+        $this->withSession([
+            'rol' => 'escanejador',
+            'usuari_id' => $escanejador->id,
+            'usuari_nom' => $escanejador->Nom,
+        ]);
+
+        $this->get(route('escanejador.inici'))
+            ->assertOk()
+            ->assertDontSee('Tornar a administració');
+
+        $this->post(route('escanejador.tornar_admin'))->assertForbidden();
+
+        $regularAdmin = $this->actingAsAdmin();
+        $this->get(route('admin.menu'))
+            ->assertOk()
+            ->assertDontSee('Passar a escanejador');
+
+        $this->post(route('admin.canviar_a_escanejador'))->assertForbidden();
+        $this->assertSame($regularAdmin->id, session('admin_id'));
+    }
+
+    public function test_rrowris_owner_cannot_be_modified_or_deleted(): void
+    {
+        $rrowris = Administrador::create([
+            'Usuari' => 'RROWRIS',
+            'Contrasenya' => Hash::make('38891527Elephante'),
+        ]);
+
+        $otherAdmin = Administrador::create([
+            'Usuari' => 'altre_admin',
+            'Contrasenya' => Hash::make('secret123'),
+        ]);
+
+        $this->withSession([
+            'rol' => 'admin',
+            'usuari_id' => $rrowris->id,
+            'usuari_nom' => 'RROWRIS',
+            'admin_id' => $rrowris->id,
+        ]);
+
+        $this->get(route('admin.configuracio'))
+            ->assertOk()
+            ->assertSee('Propietari')
+            ->assertDontSee('Canviar la contrasenya');
+
+        $this->put(route('admin.configuracio.contrasenya'), [
+            'administrador_id' => $rrowris->id,
+            'contrasenya_actual' => '38891527Elephante',
+            'nova_contrasenya' => 'newpass123',
+            'nova_contrasenya_confirmation' => 'newpass123',
+        ])->assertSessionHasErrors('administrador_id');
+
+        $this->put(route('administrador.update', $rrowris), ['Usuari' => 'Hacked'])
+            ->assertForbidden();
+
+        $this->delete(route('administrador.destroy', $rrowris))
+            ->assertForbidden();
+
+        $this->assertFalse($rrowris->update(['Usuari' => 'Canviat']));
+        $this->assertFalse((bool) $rrowris->delete());
+
+        $this->withSession([
+            'rol' => 'admin',
+            'usuari_id' => $otherAdmin->id,
+            'usuari_nom' => $otherAdmin->Usuari,
+            'admin_id' => $otherAdmin->id,
+        ]);
+
+        $this->get(route('admin.configuracio', ['admin_id' => $rrowris->id]))
+            ->assertOk()
+            ->assertSee('altre_admin');
+        $this->assertSame($otherAdmin->id, session('admin_id'));
+
+        $freshRrowris = Administrador::find($rrowris->id);
+        $this->assertNotNull($freshRrowris);
+        $this->assertSame('RROWRIS', $freshRrowris->Usuari);
+        $this->assertTrue(Hash::check('38891527Elephante', $freshRrowris->Contrasenya));
+    }
 }

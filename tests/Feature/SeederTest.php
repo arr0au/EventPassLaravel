@@ -56,7 +56,7 @@ class SeederTest extends TestCase
         $this->assertNull(session('es_rrowris'));
     }
 
-    public function test_seeded_profeschupiguais_admin_can_authenticate_without_rrowris_switch(): void
+    public function test_seeded_profeschupiguais_logs_in_as_escanejador_by_default_and_can_switch_to_admin_and_back(): void
     {
         $this->seed(DatabaseSeeder::class);
 
@@ -65,9 +65,27 @@ class SeederTest extends TestCase
             'password' => 'eventAssistenciaCONTROL',
         ]);
 
-        $response->assertRedirect(route('admin.menu'));
-        $this->assertSame('admin', session('rol'));
+        $response->assertRedirect(route('escanejador.inici'));
+        $this->assertSame('escanejador', session('rol'));
+        $this->assertTrue((bool) session('pot_tornar_admin'));
+        $this->assertFalse((bool) session('es_rrowris'));
 
-        $this->post(route('admin.canviar_a_escanejador'))->assertForbidden();
+        $this->get(route('escanejador.inici'))
+            ->assertOk()
+            ->assertSee('Tornar a administració');
+
+        $toAdmin = $this->post(route('escanejador.tornar_admin'));
+        $toAdmin->assertRedirect(route('admin.menu'));
+        $this->assertSame('admin', session('rol'));
+        $this->assertNull(session('pot_tornar_admin'));
+
+        $this->get(route('admin.menu'))
+            ->assertOk()
+            ->assertSee('Passar a escanejador');
+
+        $backToScanner = $this->post(route('admin.canviar_a_escanejador'));
+        $backToScanner->assertRedirect(route('escanejador.inici'));
+        $this->assertSame('escanejador', session('rol'));
+        $this->assertTrue((bool) session('pot_tornar_admin'));
     }
 }

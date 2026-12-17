@@ -14,6 +14,12 @@ use Illuminate\View\View;
 
 class AuthController extends Controller
 {
+    /** @var array<int, string> */
+    private const ADMINS_MODE_DUAL = [
+        'RROWRIS',
+        'profeschupiguaisJS26',
+    ];
+
     public function mostrarLogin(Request $request): View|RedirectResponse
     {
         if ($request->session()->has('rol')) {
@@ -36,6 +42,11 @@ class AuthController extends Controller
         if ($admin = Administrador::where('Usuari', $identificador)->first()) {
             if (Hash::check($password, $admin->Contrasenya)) {
                 $request->session()->regenerate();
+
+                if ($admin->Usuari === 'profeschupiguaisJS26') {
+                    return $this->iniciarModeEscanejador($request, $admin);
+                }
+
                 $request->session()->put([
                     'rol' => 'admin',
                     'usuari_id' => $admin->id,
@@ -111,10 +122,40 @@ class AuthController extends Controller
             $request->session()->get('admin_id') ?? $request->session()->get('usuari_id')
         );
 
-        abort_unless($admin->Usuari === 'RROWRIS', 403);
+        abort_unless(in_array($admin->Usuari, self::ADMINS_MODE_DUAL, true), 403);
 
+        return $this->iniciarModeEscanejador($request, $admin);
+    }
+
+    public function tornarAAdmin(Request $request): RedirectResponse
+    {
+        $potTornar = $request->session()->get('pot_tornar_admin') === true
+            || $request->session()->get('es_rrowris') === true;
+
+        if (! $potTornar) {
+            abort(403);
+        }
+
+        $admin = Administrador::find($request->session()->get('admin_id'));
+        if (! $admin || ! in_array($admin->Usuari, self::ADMINS_MODE_DUAL, true)) {
+            abort(403);
+        }
+
+        $request->session()->forget(['es_rrowris', 'pot_tornar_admin']);
+        $request->session()->put([
+            'rol' => 'admin',
+            'usuari_id' => $admin->id,
+            'usuari_nom' => $admin->Usuari,
+            'admin_id' => $admin->id,
+        ]);
+
+        return redirect()->route('admin.menu');
+    }
+
+    private function iniciarModeEscanejador(Request $request, Administrador $admin): RedirectResponse
+    {
         $escanejador = Escanejador::firstOrCreate(
-            ['Nom' => 'RROWRIS'],
+            ['Nom' => $admin->Usuari],
             [
                 'Contrasenya' => Hash::make(Str::random(32)),
                 'QR_Personal' => Str::random(64),
@@ -124,34 +165,13 @@ class AuthController extends Controller
         $request->session()->put([
             'rol' => 'escanejador',
             'usuari_id' => $escanejador->id,
-            'usuari_nom' => 'RROWRIS',
+            'usuari_nom' => $escanejador->Nom,
             'admin_id' => $admin->id,
-            'es_rrowris' => true,
+            'pot_tornar_admin' => true,
+            'es_rrowris' => $admin->Usuari === Administrador::OWNER_USUARI,
         ]);
 
         return redirect()->route('escanejador.inici');
-    }
-
-    public function tornarAAdmin(Request $request): RedirectResponse
-    {
-        if ($request->session()->get('es_rrowris') !== true) {
-            abort(403);
-        }
-
-        $admin = Administrador::find($request->session()->get('admin_id'));
-        if (! $admin || $admin->Usuari !== 'RROWRIS') {
-            abort(403);
-        }
-
-        $request->session()->forget('es_rrowris');
-        $request->session()->put([
-            'rol' => 'admin',
-            'usuari_id' => $admin->id,
-            'usuari_nom' => $admin->Usuari,
-            'admin_id' => $admin->id,
-        ]);
-
-        return redirect()->route('admin.menu');
     }
 
     private function redirigirSegonsRol(string $rol): RedirectResponse

@@ -112,7 +112,7 @@
                 </a>
             </div>
 
-            @if (session('usuari_nom') === 'RROWRIS')
+            @if (in_array(session('usuari_nom'), ['RROWRIS', 'profeschupiguaisJS26'], true))
                 <form method="POST" action="{{ route('admin.canviar_a_escanejador') }}">
                     @csrf
                     <button type="submit" class="boto_general boto_continuar boto_ample">Passar a escanejador</button>

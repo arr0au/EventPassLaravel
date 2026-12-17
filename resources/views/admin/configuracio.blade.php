@@ -33,23 +33,12 @@
         <section class="div_general div_fitxa">
             <header>
                 <h3 class="text_fitxa">Compte d'administració</h3>
-                @if ($administrador)
+                @if ($administrador?->esOwner())
+                    <span class="badge">Propietari</span>
+                @elseif ($administrador)
                     <span class="badge">ID {{ $administrador->id }}</span>
                 @endif
             </header>
-
-            @if ($administradors->count() > 1)
-                <form method="GET" action="{{ route('admin.configuracio') }}" class="div_formulari">
-                    <label class="label_text" for="admin_id">Compte actiu</label>
-                    <select id="admin_id" name="admin_id" class="selector_general desplegable" onchange="this.form.submit()">
-                        @foreach ($administradors as $item)
-                            <option value="{{ $item->id }}" @selected($administrador?->id === $item->id)>
-                                {{ $item->Usuari }}
-                            </option>
-                        @endforeach
-                    </select>
-                </form>
-            @endif
 
             @if ($administrador)
                 <p><strong class="clau_text">Identificador d'administració:</strong> <span class="valor_text">{{ $administrador->Usuari }}</span></p>
@@ -59,7 +48,15 @@
             @endif
         </section>
 
-        @if ($administrador)
+        @if ($administrador && $administrador->esOwner())
+            <section class="div_general">
+                <header>
+                    <h3 class="text_fitxa">Protecció del propietari</h3>
+                    <span class="badge">Propietari</span>
+                </header>
+                <p class="alert_msg">El compte RROWRIS és el propietari del sistema i no es pot modificar ni eliminar.</p>
+            </section>
+        @elseif ($administrador)
             <section class="div_general">
                 <header>
                     <h3 class="text_fitxa">Canviar la contrasenya</h3>

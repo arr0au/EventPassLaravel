@@ -305,7 +305,7 @@
             </section>
         @endif
 
-        @if (session('es_rrowris') && session('admin_id'))
+        @if ((session('pot_tornar_admin') || session('es_rrowris')) && session('admin_id'))
             <form method="POST" action="{{ route('escanejador.tornar_admin') }}">
                 @csrf
                 <button type="submit" class="boto_general boto_continuar boto_ample">Tornar a administració</button>
