@@ -112,6 +112,30 @@ class AlumneController extends Controller
             ->withErrors(['codi_qr' => "No s'ha trobat cap alumne amb aquest codi QR."]);
     }
 
+    public function modificarPuntuacio(): View
+    {
+        $alumnes = Alumne::orderBy('Nom')
+            ->orderBy('Cognom')
+            ->get();
+
+        return view('admin.modificar_puntuacio', compact('alumnes'));
+    }
+
+    public function actualitzarPuntuacio(Request $request, Alumne $alumne): RedirectResponse
+    {
+        $validated = $request->validate([
+            'Puntuacio' => 'required|integer|min:0|max:99999',
+        ]);
+
+        $alumne->update([
+            'Puntuacio' => (int) $validated['Puntuacio'],
+        ]);
+
+        return redirect()
+            ->route('admin.modificar_puntuacio')
+            ->with('success', "S'ha actualitzat la puntuació de {$alumne->Nom} {$alumne->Cognom} a {$alumne->Puntuacio} punts.");
+    }
+
     /**
      * Show the form for editing the specified resource.
      */

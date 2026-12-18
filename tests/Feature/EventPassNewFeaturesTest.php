@@ -371,7 +371,7 @@ class EventPassNewFeaturesTest extends TestCase
         $this->get(route('escanejador.inici'))
             ->assertOk()
             ->assertSee('cercador-actes')
-            ->assertDontSee('Tornar a administració');
+            ->assertDontSee('Passar a administració');
 
         $this->post(route('escanejador.tornar_admin'))->assertForbidden();
 
@@ -440,5 +440,152 @@ class EventPassNewFeaturesTest extends TestCase
         $this->assertNotNull($freshRrowris);
         $this->assertSame('RROWRIS', $freshRrowris->Usuari);
         $this->assertTrue(Hash::check('38891527Elephante', $freshRrowris->Contrasenya));
+    }
+
+    public function test_quick_student_validation_prioritizes_activity_over_entrada_and_shared_account_can_validate_multiple_events(): void
+    {
+        $profe = Escanejador::create(['Nom' => 'profeschupiguaisJS26', 'Contrasenya' => Hash::make('secret')]);
+
+        $entrada = Esdeveniment::create([
+            'Nom' => 'Entrada',
+            'Descripcio' => 'Entrada general',
+            'Ubicacio' => 'Entrada',
+            'Data' => '2026-12-18',
+            'Hora_Inici' => '15:00:00',
+            'Hora_Finalitzacio' => '18:00:00',
+            'Puntuacio' => 1,
+            'Estat' => true,
+        ]);
+
+        $def1 = Esdeveniment::create([
+            'Nom' => 'DEF 1 (A17)',
+            'Descripcio' => 'DEF 1 (A17)',
+            'Ubicacio' => 'A17',
+            'Data' => '2026-12-18',
+            'Hora_Inici' => '15:00:00',
+            'Hora_Finalitzacio' => '18:00:00',
+            'Puntuacio' => 1,
+            'Estat' => true,
+        ]);
+
+        $alumne = Alumne::create([
+            'DNI_NIE' => '39482903E',
+            'Nom' => 'Luay',
+            'Cognom' => 'Mokhchan Leharrak',
+            'Correu' => 'luay@example.com',
+            'Contrasenya' => Hash::make('pass'),
+            'Invitacions_Disponibles' => 4,
+            'Puntuacio' => 0,
+            'GrupClasse' => 'SMX 2G3',
+        ]);
+
+        $mEntrada = Matriculacio::create([
+            'persona_id' => $alumne->DNI_NIE,
+            'Tipus_Persona' => 'alumne',
+            'esdeveniment_id' => $entrada->id,
+            'escanejador_id' => $profe->id,
+            'Punt_de_control' => 'Inscripció',
+            'Data' => '2026-12-18',
+            'Hora' => null,
+            'Validacio_correcta' => false,
+            'Retard' => false,
+        ]);
+
+        $mDef = Matriculacio::create([
+            'persona_id' => $alumne->DNI_NIE,
+            'Tipus_Persona' => 'alumne',
+            'esdeveniment_id' => $def1->id,
+            'escanejador_id' => $profe->id,
+            'Punt_de_control' => 'Inscripció',
+            'Data' => '2026-12-18',
+            'Hora' => null,
+            'Validacio_correcta' => false,
+            'Retard' => false,
+        ]);
+
+        $this->withSession([
+            'rol' => 'escanejador',
+            'usuari_id' => $profe->id,
+            'usuari_nom' => 'profeschupiguaisJS26',
+            'pot_tornar_admin' => true,
+            'es_rrowris' => false,
+        ]);
+
+        $this->followingRedirects()
+            ->post(route('escanejador.buscar_alumne'), ['codi_qr' => $alumne->QR_Personal])
+            ->assertOk()
+            ->assertSee('Validar accés a')
+            ->assertSee('Luay Mokhchan Leharrak')
+            ->assertSeeInOrder(['DEF 1 (A17)', 'Entrada']);
+
+        $this->post(route('escanejador.validar'), [
+            'codi_qr' => $alumne->QR_Personal,
+            'esdeveniment_id' => $def1->id,
+            'tornar_inici' => '1',
+        ])->assertRedirect(route('escanejador.inici'));
+
+        $this->assertDatabaseHas('matriculacio', [
+            'id' => $mDef->id,
+            'Validacio_correcta' => true,
+        ]);
+        $this->assertSame(1, $alumne->fresh()->Puntuacio);
+
+        // Shared account can still validate the same student for Entrada, but not duplicate DEF 1
+        $this->post(route('escanejador.validar'), [
+            'codi_qr' => $alumne->QR_Personal,
+            'esdeveniment_id' => $entrada->id,
+            'tornar_inici' => '1',
+        ])->assertRedirect(route('escanejador.inici'));
+
+        $this->assertDatabaseHas('matriculacio', [
+            'id' => $mEntrada->id,
+            'Validacio_correcta' => true,
+        ]);
+        $this->assertSame(2, $alumne->fresh()->Puntuacio);
+
+        $this->post(route('escanejador.validar'), [
+            'codi_qr' => $alumne->QR_Personal,
+            'esdeveniment_id' => $def1->id,
+            'tornar_inici' => '1',
+        ])->assertSessionHas('resultat_qr.titol', 'Ja validat');
+
+        $this->assertSame(2, $alumne->fresh()->Puntuacio);
+    }
+
+    public function test_admin_can_search_and_modify_student_score(): void
+    {
+        $this->actingAsAdmin();
+
+        $alumne = Alumne::create([
+            'DNI_NIE' => '99998888Z',
+            'Nom' => 'Nora',
+            'Cognom' => 'Soler',
+            'Correu' => 'nora@example.com',
+            'Contrasenya' => Hash::make('pass'),
+            'Invitacions_Disponibles' => 4,
+            'Puntuacio' => 3,
+            'GrupClasse' => 'DAW 2G1',
+        ]);
+
+        $this->get(route('admin.menu'))
+            ->assertOk()
+            ->assertSee('Modificar puntuació');
+
+        $this->get(route('admin.modificar_puntuacio'))
+            ->assertOk()
+            ->assertSee('cercador-puntuacio')
+            ->assertSee('Nora Soler');
+
+        $this->put(route('admin.modificar_puntuacio.update', $alumne), [
+            'Puntuacio' => 12,
+        ])->assertRedirect(route('admin.modificar_puntuacio'));
+
+        $this->assertSame(12, $alumne->fresh()->Puntuacio);
+
+        $this->put(route('admin.modificar_puntuacio.update', $alumne), [
+            'Puntuacio' => -5,
+        ])->assertSessionHasErrors('Puntuacio');
+
+        $this->assertSame(12, $alumne->fresh()->Puntuacio);
     }
 }

@@ -30,6 +30,7 @@ Route::middleware('rol:convidat')->group(function () {
 
 Route::middleware('rol:escanejador')->group(function () {
     Route::get('/espai/escanejador', [EscanejadorController::class, 'inici'])->name('escanejador.inici');
+    Route::post('/espai/escanejador/buscar-alumne', [EscanejadorController::class, 'buscarAlumne'])->name('escanejador.buscar_alumne');
     Route::post('/espai/escanejador/validar', [EscanejadorController::class, 'validarQr'])->name('escanejador.validar');
     Route::post('/espai/escanejador/tornar-admin', [AuthController::class, 'tornarAAdmin'])->name('escanejador.tornar_admin');
 });
@@ -42,6 +43,8 @@ Route::middleware('rol:admin')->group(function () {
         Route::post('/consultar_assistents', [MatriculacioController::class, 'afegirAssistent'])->name('consultar_assistents.store');
         Route::post('/consultar_assistents/{matriculacio}/validar', [MatriculacioController::class, 'validarAssistent'])->name('consultar_assistents.validar');
         Route::post('/alumne/cercar-qr', [AlumneController::class, 'cercarPerQr'])->name('alumne.cercar_qr');
+        Route::get('/modificar_puntuacio', [AlumneController::class, 'modificarPuntuacio'])->name('modificar_puntuacio');
+        Route::put('/modificar_puntuacio/{alumne}', [AlumneController::class, 'actualitzarPuntuacio'])->name('modificar_puntuacio.update');
         Route::get('/gestio_punts', [PuntControlController::class, 'index'])->name('gestio_punts');
         Route::put('/gestio_punts', [PuntControlController::class, 'update'])->name('gestio_punts.update');
         Route::post('/gestio_punts', [PuntControlController::class, 'store'])->name('gestio_punts.store');

@@ -208,6 +208,35 @@ body > header button {
     box-shadow: var(--shadow-card);
 }
 
+body > header .form_estrella_admin {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    margin: 0;
+    display: inline-flex;
+}
+
+body > header .form_estrella_admin button.boto_estrella_admin {
+    position: static;
+    left: auto;
+    right: auto;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border-radius: 12px;
+    background-color: #fef3c7;
+    border: 1px solid #f59e0b;
+    color: #b45309;
+    box-shadow: var(--shadow-card);
+}
+
+body > header .form_estrella_admin button.boto_estrella_admin:hover {
+    background-color: #fde68a;
+    border-color: #d97706;
+    color: #92400e;
+}
+
 /* Variants de botons del formulari / accions */
 .boto_continuar,
 form button[type="submit"],
@@ -1063,10 +1092,55 @@ body > p:last-of-type {
 }
 
 #qr-reader,
-#qr-reader-alumne {
+#qr-reader-alumne,
+#qr-reader-rapid {
     width: 100%;
     overflow: hidden;
     border-radius: var(--radius-md);
+}
+
+.confirmacio_validacio_card {
+    border: 2px solid var(--brand-green);
+    background-color: var(--bg-surface);
+}
+
+.confirmacio_opcio {
+    border: 1px solid var(--border-light);
+    background-color: var(--bg-page);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.confirmacio_pregunta {
+    font-size: 0.94rem;
+    font-weight: 600;
+    color: var(--text-main);
+    line-height: 1.4;
+}
+
+.puntuacio_form {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.puntuacio_controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.puntuacio_input {
+    width: 82px;
+    min-width: 72px;
+    text-align: center;
+    padding: 8px 10px;
+    font-weight: 700;
 }
 
 /* Estadístiques */
@@ -1420,6 +1494,20 @@ body > p:last-of-type {
     .accions_fila > form,
     .exportar_classe_form button {
         width: 100%;
+    }
+
+    .puntuacio_form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .puntuacio_controls {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .puntuacio_input {
+        flex: 1;
     }
 }
 

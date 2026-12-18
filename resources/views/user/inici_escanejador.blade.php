@@ -5,9 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EventPass - Espai d'Escanejador</title>
     <link href="{{ asset('css/estilos.css') }}" rel="stylesheet">
-    @if ($esdevenimentSeleccionat)
-        <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
-    @endif
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
 </head>
 <body>
     <header>
@@ -15,6 +13,21 @@
             <a href="{{ route('escanejador.inici') }}" class="boto_general boto_tornar" aria-label="Tornar">&#8592;</a>
         @endif
         <h1 id="titol" class="Webtitle">EventPass</h1>
+        @if ((session('pot_tornar_admin') || session('es_rrowris')) && session('admin_id'))
+            <form method="POST" action="{{ route('escanejador.tornar_admin') }}" class="form_estrella_admin">
+                @csrf
+                <button
+                    type="submit"
+                    class="boto_general boto_estrella_admin"
+                    title="Passar a administració"
+                    aria-label="Passar a administració"
+                >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                    </svg>
+                </button>
+            </form>
+        @endif
     </header>
 
     <main>
@@ -55,6 +68,103 @@
                     </p>
                     <p style="margin: 0;"><strong>{{ $res['missatge'] }}</strong></p>
                 </div>
+            @endif
+
+            <button type="button" id="btn-validar-alumne-rapid" class="boto_general boto_continuar boto_ample">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+                    <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+                    <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+                    <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+                    <rect x="7" y="7" width="4" height="4" />
+                    <rect x="13" y="7" width="4" height="4" />
+                    <rect x="7" y="13" width="4" height="4" />
+                    <path d="M13 13h4v4h-4z" />
+                </svg>
+                <span>Validar alumne</span>
+            </button>
+
+            @if (session('confirmacio_validacio'))
+                @php
+                    $conf = session('confirmacio_validacio');
+                    $pendents = $conf['pendents'] ?? [];
+                    $jaValidats = $conf['ja_validats'] ?? [];
+                @endphp
+                <section class="div_general div_fitxa confirmacio_validacio_card" role="region" aria-label="Confirmació de validació">
+                    <header>
+                        <h3 class="text_fitxa">{{ $conf['alumne_nom'] }}</h3>
+                        <span class="badge">{{ $conf['alumne_classe'] }}</span>
+                    </header>
+
+                    @if ($conf['acces_lliure'])
+                        <p class="acces_lliure_alert" style="margin: 0;">Aquest alumne té <strong>Accés lliure</strong> a qualsevol acte actiu.</p>
+                    @endif
+
+                    @forelse ($pendents as $opcio)
+                        <div class="confirmacio_opcio">
+                            <p class="confirmacio_pregunta" style="display: block; margin: 0;">
+                                Validar accés a <strong>{{ $conf['alumne_nom'] }}</strong> — {{ $opcio['esdeveniment_nom'] }} · {{ $opcio['ubicacio'] }} · {{ $opcio['horari'] }}?
+                            </p>
+                            <p><strong class="clau_text">Alumne:</strong> <span class="valor_text">{{ $conf['alumne_nom'] }} ({{ $conf['alumne_classe'] }})</span></p>
+                            <p><strong class="clau_text">Esdeveniment:</strong> <span class="valor_text">{{ $opcio['esdeveniment_nom'] }}</span></p>
+                            <p><strong class="clau_text">Ubicació:</strong> <span class="valor_text">{{ $opcio['ubicacio'] }}</span></p>
+                            <p><strong class="clau_text">Horari:</strong> <span class="valor_text">{{ $opcio['horari'] }} ({{ $opcio['data'] }})</span></p>
+
+                            <form method="POST" action="{{ route('escanejador.validar') }}" class="div_formulari">
+                                @csrf
+                                <input type="hidden" name="codi_qr" value="{{ $conf['codi_qr'] }}">
+                                <input type="hidden" name="esdeveniment_id" value="{{ $opcio['esdeveniment_id'] }}">
+                                <input type="hidden" name="tornar_inici" value="1">
+                                <div class="accions_fila">
+                                    <button type="submit" name="retard" value="0" class="boto_general boto_continuar">Confirmar validació</button>
+                                    @if ($esRrowris)
+                                        <button type="submit" name="retard" value="1" class="boto_general boto_retard">Validar amb retard</button>
+                                    @endif
+                                </div>
+                            </form>
+                        </div>
+                    @empty
+                        @if (! $conf['acces_lliure'])
+                            <p class="alert_msg" style="margin: 0;">
+                                @if (count($jaValidats) > 0)
+                                    Aquest alumne ja té totes les seves activitats actives validades.
+                                @else
+                                    Aquest alumne no té cap acte actiu pendent de validació.
+                                @endif
+                            </p>
+                        @endif
+                    @endforelse
+
+                    @if ($conf['acces_lliure'] && $esdevenimentsActius->isNotEmpty())
+                        <form method="POST" action="{{ route('escanejador.validar') }}" class="div_formulari">
+                            @csrf
+                            <input type="hidden" name="codi_qr" value="{{ $conf['codi_qr'] }}">
+                            <input type="hidden" name="tornar_inici" value="1">
+                            <label class="label_text" for="esdeveniment_acces_lliure">Validar accés lliure a un acte</label>
+                            <select id="esdeveniment_acces_lliure" name="esdeveniment_id" class="selector_general desplegable" required>
+                                @foreach ($esdevenimentsActius as $acteOpcio)
+                                    <option value="{{ $acteOpcio->id }}">
+                                        {{ $acteOpcio->Nom }} · {{ $acteOpcio->Ubicacio }} · {{ substr($acteOpcio->Hora_Inici, 0, 5) }}–{{ substr($acteOpcio->Hora_Finalitzacio, 0, 5) }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <div class="accions_fila">
+                                <button type="submit" name="retard" value="0" class="boto_general boto_continuar">Confirmar accés lliure</button>
+                                @if ($esRrowris)
+                                    <button type="submit" name="retard" value="1" class="boto_general boto_retard">Validar amb retard</button>
+                                @endif
+                            </div>
+                        </form>
+                    @endif
+
+                    @if (count($jaValidats) > 0)
+                        <p class="desc_apartat" style="margin: 0;">
+                            Ja validat a: {{ collect($jaValidats)->pluck('esdeveniment_nom')->implode(', ') }}.
+                        </p>
+                    @endif
+
+                    <a href="{{ route('escanejador.inici') }}" class="boto_general boto_ample">Cancel·lar</a>
+                </section>
             @endif
 
             <input
@@ -314,20 +424,46 @@
             </section>
         @endif
 
-        @if ((session('pot_tornar_admin') || session('es_rrowris')) && session('admin_id'))
-            <form method="POST" action="{{ route('escanejador.tornar_admin') }}">
-                @csrf
-                <button type="submit" class="boto_general boto_continuar boto_ample">Tornar a administració</button>
-            </form>
-        @endif
-
         <form method="POST" action="{{ route('logout') }}">
             @csrf
             <button type="submit" class="boto_general boto_vermell boto_ample">Tancar sessió</button>
         </form>
     </main>
 
-    @if ($esdevenimentSeleccionat)
+    @if (! $esdevenimentSeleccionat)
+        <div
+            id="modal-validar-rapid"
+            class="modal_fons"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modal-rapid-titol"
+            hidden
+        >
+            <div class="modal_targeta">
+                <div class="modal_capcalera">
+                    <h3 id="modal-rapid-titol" class="text_fitxa">Validar alumne</h3>
+                    <button type="button" id="modal-rapid-tancar" class="boto_general boto_icona" aria-label="Tancar">&times;</button>
+                </div>
+                <p class="desc_apartat" style="margin: 0;">Escaneja el QR de l'alumne o introdueix el seu DNI/NIE per validar el seu acte.</p>
+                <div id="qr-reader-rapid" hidden></div>
+                <p id="camera-error-rapid" class="error_alert" hidden></p>
+                <form id="qr-rapid-form" class="div_formulari" method="POST" action="{{ route('escanejador.buscar_alumne') }}">
+                    @csrf
+                    <label class="label_text" for="codi_qr_rapid">Codi QR o DNI/NIE</label>
+                    <input
+                        id="codi_qr_rapid"
+                        type="text"
+                        name="codi_qr"
+                        class="input_general input_text"
+                        placeholder="Escaneja o introdueix el codi QR"
+                        autocomplete="off"
+                        required
+                    >
+                    <button type="submit" class="boto_general boto_continuar boto_ample">Cercar alumne</button>
+                </form>
+            </div>
+        </div>
+    @else
         <div
             id="modal-alumne"
             class="modal_fons"
@@ -387,8 +523,6 @@
                 const comptador = document.getElementById('comptador-actes');
                 const senseResultats = document.getElementById('sense-resultats-actes');
 
-                if (!input) return;
-
                 const normalitzar = (text) => text
                     .normalize('NFD')
                     .replace(/[\u0300-\u036f]/g, '')
@@ -414,8 +548,106 @@
                     }
                 };
 
-                input.addEventListener('input', filtrar);
-                input.addEventListener('search', filtrar);
+                if (input) {
+                    input.addEventListener('input', filtrar);
+                    input.addEventListener('search', filtrar);
+                }
+
+                const btnValidarRapid = document.getElementById('btn-validar-alumne-rapid');
+                const modalRapid = document.getElementById('modal-validar-rapid');
+                const btnTancarRapid = document.getElementById('modal-rapid-tancar');
+                const readerRapid = document.getElementById('qr-reader-rapid');
+                const cameraErrorRapid = document.getElementById('camera-error-rapid');
+                const qrRapidForm = document.getElementById('qr-rapid-form');
+                const codiRapidInput = document.getElementById('codi_qr_rapid');
+                let scannerRapid = null;
+                let scannerRapidActiu = false;
+
+                const stopScannerRapid = async () => {
+                    if (scannerRapid && scannerRapidActiu) {
+                        try {
+                            await scannerRapid.stop();
+                            await scannerRapid.clear();
+                        } catch (_) {}
+                    }
+                    scannerRapidActiu = false;
+                    if (readerRapid) {
+                        readerRapid.hidden = true;
+                    }
+                };
+
+                const tancarModalRapid = async () => {
+                    await stopScannerRapid();
+                    if (modalRapid) {
+                        modalRapid.hidden = true;
+                    }
+                };
+
+                const obrirModalRapid = async () => {
+                    if (!modalRapid) return;
+                    modalRapid.hidden = false;
+                    if (cameraErrorRapid) {
+                        cameraErrorRapid.hidden = true;
+                        cameraErrorRapid.textContent = '';
+                    }
+                    if (codiRapidInput) {
+                        codiRapidInput.focus();
+                    }
+
+                    if (typeof Html5Qrcode === 'undefined' || !readerRapid) {
+                        if (cameraErrorRapid) {
+                            cameraErrorRapid.textContent = 'No s\'ha pogut carregar la càmera. Pots introduir el codi manualment.';
+                            cameraErrorRapid.hidden = false;
+                        }
+                        return;
+                    }
+
+                    try {
+                        readerRapid.hidden = false;
+                        scannerRapid = new Html5Qrcode('qr-reader-rapid');
+                        scannerRapidActiu = true;
+
+                        await scannerRapid.start(
+                            { facingMode: 'environment' },
+                            { fps: 10, qrbox: { width: 220, height: 220 } },
+                            async (decodedText) => {
+                                if (codiRapidInput) {
+                                    codiRapidInput.value = decodedText.trim();
+                                }
+                                await stopScannerRapid();
+                                if (qrRapidForm) {
+                                    qrRapidForm.submit();
+                                }
+                            },
+                            () => {}
+                        );
+                    } catch (_) {
+                        await stopScannerRapid();
+                        if (cameraErrorRapid) {
+                            cameraErrorRapid.textContent = 'No s\'ha pogut accedir a la càmera. Pots introduir el codi manualment.';
+                            cameraErrorRapid.hidden = false;
+                        }
+                    }
+                };
+
+                if (btnValidarRapid) {
+                    btnValidarRapid.addEventListener('click', obrirModalRapid);
+                }
+                if (btnTancarRapid) {
+                    btnTancarRapid.addEventListener('click', tancarModalRapid);
+                }
+                if (modalRapid) {
+                    modalRapid.addEventListener('click', (event) => {
+                        if (event.target === modalRapid) {
+                            tancarModalRapid();
+                        }
+                    });
+                }
+                document.addEventListener('keydown', (event) => {
+                    if (event.key === 'Escape' && modalRapid && !modalRapid.hidden) {
+                        tancarModalRapid();
+                    }
+                });
             });
         </script>
     @else

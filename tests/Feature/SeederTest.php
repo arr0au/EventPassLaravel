@@ -77,7 +77,7 @@ class SeederTest extends TestCase
 
         $this->get(route('escanejador.inici'))
             ->assertOk()
-            ->assertSee('Tornar a administració');
+            ->assertSee('Passar a administració');
 
         $toAdmin = $this->post(route('escanejador.tornar_admin'));
         $toAdmin->assertRedirect(route('admin.menu'));
